@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>if(!localStorage.getItem('site-src-v2'))document.documentElement.style.visibility='hidden'</script>
+<script>if(!localStorage.getItem('site-src-v3'))document.documentElement.style.visibility='hidden'</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>yencihw</title>
@@ -20,7 +20,7 @@
     ноль сетевых запросов.
   · "Lazy load" stats: IntersectionObserver (бывший
     hx-trigger="revealed" требовал сервера).
-  · site-src-v2: editor.html может перезаписать этот файл
+  · site-src-v3: editor.html может перезаписать этот файл
     целиком через localStorage + bootstrap в конце body.
   ═══════════════════════════════════════════════════════════════
 -->
@@ -630,7 +630,7 @@ document.addEventListener('mouseover',e=>{
 
    editor.html позволяет посетителю править index.html.
    Правки нельзя сохранить на сервере (статика) — поэтому
-   они лежат в localStorage['site-src-v2'].
+   они лежат в localStorage['site-src-v3'].
 
    При загрузке этот скрипт проверяет: есть ли оверрайд?
    · есть  → document.open/write/close перерисовывает
@@ -647,7 +647,7 @@ document.addEventListener('mouseover',e=>{
    есть ли оверрайд — чтобы не было вспышки оригинала.
 */
 if(!window.__sb){window.__sb=1;try{
-  var __o=localStorage.getItem('site-src-v2');
+  var __o=localStorage.getItem('site-src-v3');
   if(__o){document.open();document.write(__o);document.close()}
   else{document.documentElement.style.visibility=''}
 }catch(e){document.documentElement.style.visibility=''}}
