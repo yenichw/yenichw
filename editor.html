@@ -6,7 +6,7 @@
 <title>editor — index.html</title>
 <!--
   editor.html — IDE для index.html (весь сайт одним файлом).
-  Правишь код → ⚡ apply → localStorage['site-src-v3']
+  Правишь код → ⚡ apply → localStorage['site-src-v4']
   → index.html перерисовывает себя через bootstrap в конце body.
   Это и есть "двухфайловый" режим: editor + site.
 -->
@@ -142,7 +142,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
   <div class="item" id="lnCol">Ln 1, Col 1</div>
   <div class="item">UTF-8</div>
   <div class="item">whole document</div>
-  <div class="item right">⚡ editor.mode — site-src-v3</div>
+  <div class="item right">⚡ editor.mode — site-src-v4</div>
   <div class="item"><span class="blink">●</span></div>
 </div>
 
@@ -150,7 +150,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
 
 <script>
 const $=s=>document.querySelector(s);
-const FILE='index.html',KEY='site-src-v3';
+const FILE='index.html',KEY='site-src-v4';
 let sources={},orig={},editMode=false;
 const scroll=$('#editorScroll'),gutter=$('#gutter'),cursorLine=$('#cursorLine'),
       lnCol=$('#lnCol'),srcEl=$('#src'),ta=$('#ta'),

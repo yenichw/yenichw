@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>if(!localStorage.getItem('site-src-v2'))document.documentElement.style.visibility='hidden'</script>
+<script>if(!localStorage.getItem('site-src-v4'))document.documentElement.style.visibility='hidden'</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>yencihw</title>
@@ -20,7 +20,7 @@
     ноль сетевых запросов.
   · "Lazy load" stats: IntersectionObserver (бывший
     hx-trigger="revealed" требовал сервера).
-  · site-src-v2: editor.html может перезаписать этот файл
+  · site-src-v4: editor.html может перезаписать этот файл
     целиком через localStorage + bootstrap в конце body.
   ═══════════════════════════════════════════════════════════════
 -->
@@ -194,28 +194,17 @@ footer{
     Жми <b style="color:var(--acc)">редактируй</b> внизу справа.
   </p>
   <div style="display:flex;gap:1rem;margin-top:3rem;flex-wrap:wrap">
-    <!-- hx-on::click="…" — htmx-атрибут, который после
-         htmx.process(content) превращается в JS-обработчик.
-         Никакого addEventListener не нужно: htmx сам вешает
-         слушатель и выполняет код при клике.
-         go('projects') — вызов нашего роутера: кнопка
-         "смотрите работы" просто переключает секцию. -->
-    <button hx-on::click="go('projects')"
+    <!-- onclick="go('projects')" — обычный JS-обработчик.
+         Почему не hx-on::click: hx-on требует, чтобы htmx
+         «оживил» элемент через htmx.process() — если htmx
+         не загрузился или не обработал узел, кнопка мертва.
+         onclick работает всегда: go() — функция роутера,
+         ей не нужен htmx вообще. -->
+    <button onclick="go('projects')"
       style="border:1px solid var(--acc);color:var(--acc);padding:1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
       onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'"
       onmouseout="this.style.background='';this.style.color='var(--acc)'" data-i18n="hero.works">
-      see works →
-    </button>
-    <!-- Ещё один hx-on::click: локальный счётчик лайков.
-         b.dataset.n — HTML5 data-атрибут как хранилище
-         состояния. Работает без сервера и без localStorage —
-         счётчик живёт только пока секция в DOM. -->
-    <button id="likeBtn"
-      hx-on::click="const b=document.getElementById('likeBtn');b.dataset.n=(+b.dataset.n||0)+1;b.textContent='♥ '+b.dataset.n+(document.documentElement.lang==='ru'?' обнимашек':' remix-hugs')"
-      data-n="0" data-i18n="hero.likes"
-      style="border:1px solid var(--line);color:var(--mut);padding:1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s">
-      0 starred
-    </button>
+      чекнуть награбленое →
   </div>
 </section>
 <!-- stats монтируется IntersectionObserver'ом — см. app-скрипт.
@@ -266,7 +255,7 @@ footer{
 <section style="padding:12vh 0">
   <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="skills.kick">02 / powers</p>
   <h2 style="font-family:'Unbounded';font-weight:700;font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.03em;margin-bottom:4rem">
-    STACK &amp; <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">SUPERPOWERS</span>
+    СТЕКИ &amp; <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">СУПЕРСИЛЫ</span>
   </h2>
   <div id="skills">
     <div class="skill" data-p="97" style="display:grid;grid-template-columns:60px 1fr 60px;gap:1.5rem;align-items:center;padding:1.4rem 0;border-bottom:1px solid var(--line)">
@@ -305,7 +294,7 @@ footer{
 <section style="padding:12vh 0">
   <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="proj.kick">03 / works</p>
   <h2 style="font-family:'Unbounded';font-weight:700;font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.03em;margin-bottom:4rem">
-    SELECTED <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">404</span>
+    ТОП <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">3 ПИЗДАТЫХ ПРОЕКТА(НЕ ГОРЖУСЬ)</span>
   </h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem">
     <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,rgba(123,92,255,.25),transparent 50%),#0d0d15">
@@ -327,16 +316,6 @@ footer{
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">GLSL</span></div>
     </article>
   </div>
-  <!-- Кнопка-звезда: живой счётчик GitHub stars.
-       Число подставляет loadStars() из app-скрипта через
-       GitHub REST API (без ключа, rate-limit 60/час).
-       Если API недоступен — остаётся '★ github'. -->
-  <div style="text-align:center;margin-top:4rem">
-    <a id="ghRepo" href="https://github.com/yenichw/yenichw" target="_blank" rel="noopener"
-      style="display:inline-block;border:1px solid var(--line);color:var(--mut);padding:1rem 2.2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
-      onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'"
-      onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">★ <span id="ghStars">github</span></a>
-  </div>
 </section>
 </template>
 
@@ -357,7 +336,7 @@ footer{
     Сайт станет твоим портфолио за 30 секунд.
   </p>
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
-    <a href="https://t.me/ggallinits" style="border:1px solid var(--acc);color:var(--acc);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'" onmouseout="this.style.background='';this.style.color='var(--acc)'">✉ hello@yencihw.dev</a>
+    <a href="https://t.me/ggallinits" style="border:1px solid var(--acc);color:var(--acc);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'" onmouseout="this.style.background='';this.style.color='var(--acc)'">Telegram(бога ради,не надо)</a>
     <a href="https://github.com/yenichw" target="_blank" rel="noopener" style="border:1px solid var(--line);color:var(--mut);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">⌥ github</a>
   </div>
 </section>
@@ -420,11 +399,7 @@ function go(sec){
   content.classList.remove('swap-in');void content.offsetWidth;content.classList.add('swap-in');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
   location.hash=sec;
-  scrollTo(0,0);   // swap меняет DOM, но не скролл — без этого
-                   // клик "see works" из низа hero выглядит мёртвым:
-                   // секция подменилась, а вьюпорт остался внизу
   initBars();statsArmed=false;armStats();  // statsArmed сбрасываем: hero мог вернуться заново
-  if(sec==='projects')loadStars();  // живые звёзды GitHub
   applyLang();  // после swap шаблон снова на русском — переводим заново
 }
 
@@ -435,22 +410,6 @@ function go(sec){
    setTimeout с i*120ms — каскадная анимация: бары
    «въезжают» один за другим, как в серверной версии
    через htmx:afterSwap listener. */
-/* loadStars() — живой счётчик звёзд GitHub-репо.
-   fetch → api.github.com/repos/yenichw/yenichw →
-   stargazers_count. Без авторизации лимит 60 запросов/час
-   на IP — для портфолио хватает. Кэшируем результат,
-   чтобы не дёргать API при каждом переходе на секцию. */
-let __stars=null;
-async function loadStars(){
-  const el=document.getElementById('ghStars');if(!el)return;
-  if(__stars!==null){el.textContent='★ '+__stars+' stars';return}
-  try{
-    const j=await(await fetch('https://api.github.com/repos/yenichw/yenichw')).json();
-    __stars=j.stargazers_count;
-    el.textContent='★ '+__stars+' stars';
-  }catch(e){/* API недоступен — остаётся '★ github' */}
-}
-
 function initBars(){
   document.querySelectorAll('#skills .skill').forEach((s,i)=>{
     const bar=s.querySelector('i'),p=s.dataset.p;
@@ -592,7 +551,7 @@ document.addEventListener('mouseover',e=>{
 
    editor.html позволяет посетителю править index.html.
    Правки нельзя сохранить на сервере (статика) — поэтому
-   они лежат в localStorage['site-src-v2'].
+   они лежат в localStorage['site-src-v4'].
 
    При загрузке этот скрипт проверяет: есть ли оверрайд?
    · есть  → document.open/write/close перерисовывает
@@ -609,7 +568,7 @@ document.addEventListener('mouseover',e=>{
    есть ли оверрайд — чтобы не было вспышки оригинала.
 */
 if(!window.__sb){window.__sb=1;try{
-  var __o=localStorage.getItem('site-src-v2');
+  var __o=localStorage.getItem('site-src-v4');
   if(__o){document.open();document.write(__o);document.close()}
   else{document.documentElement.style.visibility=''}
 }catch(e){document.documentElement.style.visibility=''}}
