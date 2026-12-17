@@ -121,49 +121,12 @@ footer{
   opacity:0;transition:.35s;pointer-events:none;
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* ── РЕКУРСИЯ: редактор поверх сайта ────────────────────────
-   #edOverlay — fullscreen-слой с iframe на editor.html.
-   Ссылки на editor.html не навигируют, а открывают этот
-   слой: посетитель правит сайт, не покидая его.
-   Внутри iframe редактора живёт превью index.html —
-   а в нём снова можно открыть редактор. Матрица
-   редакторов, рекурсия без серверной части. */
-#edOverlay{
-  position:fixed;inset:0;z-index:500;background:rgba(5,5,8,.97);
-  display:none;flex-direction:column;
-}
-#edOverlay.open{display:flex}
-#edBar{
-  display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;
-  border-bottom:1px solid var(--line);font-size:.65rem;
-  letter-spacing:.25em;text-transform:uppercase;color:var(--mut);
-}
-#edBar .sp{flex:1}
-#edClose{
-  background:none;border:1px solid var(--line);color:var(--mut);
-  padding:.4rem .9rem;border-radius:99px;font-size:.65rem;
-  letter-spacing:.2em;cursor:pointer;font-family:inherit;transition:.3s;
-}
-#edClose:hover{border-color:var(--acc);color:var(--acc)}
-#edFrame{flex:1;border:0;width:100%;background:#0a0a10}
 </style>
 </head>
 <body>
 
 <div id="cdot"></div><div id="cring"></div><div id="grain"></div>
 <div id="toast"></div>
-<!-- Редактор-оверлей: скрыт, пока не кликнут ссылку
-     на editor.html. iframe грузится лениво — только
-     при первом открытии (src ставится из JS). -->
-<div id="edOverlay">
-  <div id="edBar">
-    <span>✎ editor — embedded</span>
-    <span class="sp"></span>
-    <button id="edClose">esc / close ✕</button>
-  </div>
-  <iframe id="edFrame" title="editor"></iframe>
-</div>
 
 <!-- ══════════ HEADER ══════════
      В fragments-версии тут были hx-get/hx-target/hx-swap.
