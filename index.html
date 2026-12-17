@@ -28,14 +28,31 @@
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#0a0e1a;--ink:#e9edf5;--mut:#5d6b85;
-  --acc:#ffd60a;--acc2:#4d9fff;--line:rgba(233,237,245,.12);
+  --bg:#0a0d12;--ink:#e9edf2;--mut:#5d6a7d;
+  --line:rgba(233,237,242,.12);
+  /* Акцент не статичен: --hue крутится 0→360 по кругу,
+     и ВСЕ элементы с var(--acc)/var(--acc2) переливаются
+     по спектру. Метафора сайта: «remixable» — палитра,
+     которая никогда не повторяется. @property нужен,
+     чтобы CSS-переменную можно было анимировать. */
+  --acc:hsl(var(--hue) 90% 62%);
+  --acc2:hsl(calc(var(--hue) + 140) 85% 60%);
+  --acc-glow:hsl(var(--hue) 90% 62% / .35);
 }
 body{
   background:var(--bg);color:var(--ink);
   font-family:'Space Grotesk',monospace;overflow-x:hidden;
 }
-::selection{background:var(--acc);color:#0a0e1a}
+::selection{background:var(--acc);color:#0a0d12}
+
+/* @property --hue: регистрируем кастомное свойство,
+   иначе его нельзя анимировать. syntax '<number>' +
+   inherits — значение наследуется всеми элементами,
+   анимация на <html> крутит его для всего документа. */
+@property --hue{syntax:'<number>';inherits:true;initial-value:205}
+@keyframes hueSpin{to{--hue:565}}   /* 205 + 360 = полный круг */
+html{animation:hueSpin 16s linear infinite}
+@media(prefers-reduced-motion:reduce){html{animation:none}}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 clamp(1.2rem,5vw,3rem)}
@@ -104,10 +121,10 @@ footer{
    index.html можно править и применять на лету. */
 #editBtn{
   position:fixed;bottom:20px;right:20px;z-index:200;
-  background:var(--acc);color:#0a0e1a;font-weight:700;
+  background:var(--acc);color:#0a0d12;font-weight:700;
   font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
   padding:.9rem 1.4rem;border-radius:99px;text-decoration:none;display:inline-block;
-  box-shadow:0 0 30px rgba(255,214,10,.35);transition:transform .2s;
+  box-shadow:0 0 30px var(--acc-glow);transition:transform .2s;
 }
 #editBtn:hover{transform:scale(1.05)}
 /* ── TOAST ────────────────────────────────────────────────
@@ -116,7 +133,7 @@ footer{
    задел на будущее (уведомления о действиях). */
 #toast{
   position:fixed;top:60px;left:50%;transform:translate(-50%,-20px);
-  background:var(--acc);color:#0a0e1a;font-weight:700;font-size:.8rem;
+  background:var(--acc);color:#0a0d12;font-weight:700;font-size:.8rem;
   padding:.7rem 1.3rem;border-radius:8px;z-index:400;
   opacity:0;transition:.35s;pointer-events:none;
 }
@@ -287,19 +304,19 @@ footer{
     ТОП 3 <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">ПИЗДАТЫХ ПРОЕКТА(НЕ ГОРЖУСЬ)</span>
   </h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem">
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,rgba(77,159,255,.25),transparent 50%),#0f1626">
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,hsl(calc(var(--hue) + 140) 90% 60% / .25),transparent 50%),#0f1626">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">01</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">400</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быт ьваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 70%,rgba(255,214,10,.2),transparent 55%),#0f1626">
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 70%,hsl(var(--hue) 95% 60% / .2),transparent 55%),#0f1626">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">02</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:conic-gradient(from 200deg at 50% 50%,rgba(77,159,255,.15),rgba(255,214,10,.1),rgba(77,159,255,.15)),#0f1626">
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:conic-gradient(from 200deg at 50% 50%,hsl(calc(var(--hue) + 140) 90% 60% / .15),hsl(var(--hue) 95% 60% / .1),hsl(calc(var(--hue) + 140) 90% 60% / .15)),#0f1626">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">03</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
