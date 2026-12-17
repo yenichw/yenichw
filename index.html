@@ -327,6 +327,16 @@ footer{
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">GLSL</span></div>
     </article>
   </div>
+  <!-- Кнопка-звезда: живой счётчик GitHub stars.
+       Число подставляет loadStars() из app-скрипта через
+       GitHub REST API (без ключа, rate-limit 60/час).
+       Если API недоступен — остаётся '★ github'. -->
+  <div style="text-align:center;margin-top:4rem">
+    <a id="ghRepo" href="https://github.com/yenichw/yenichw" target="_blank" rel="noopener"
+      style="display:inline-block;border:1px solid var(--line);color:var(--mut);padding:1rem 2.2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
+      onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'"
+      onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">★ <span id="ghStars">github</span></a>
+  </div>
 </section>
 </template>
 
@@ -410,7 +420,11 @@ function go(sec){
   content.classList.remove('swap-in');void content.offsetWidth;content.classList.add('swap-in');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
   location.hash=sec;
+  scrollTo(0,0);   // swap меняет DOM, но не скролл — без этого
+                   // клик "see works" из низа hero выглядит мёртвым:
+                   // секция подменилась, а вьюпорт остался внизу
   initBars();statsArmed=false;armStats();  // statsArmed сбрасываем: hero мог вернуться заново
+  if(sec==='projects')loadStars();  // живые звёзды GitHub
   applyLang();  // после swap шаблон снова на русском — переводим заново
 }
 
@@ -421,6 +435,22 @@ function go(sec){
    setTimeout с i*120ms — каскадная анимация: бары
    «въезжают» один за другим, как в серверной версии
    через htmx:afterSwap listener. */
+/* loadStars() — живой счётчик звёзд GitHub-репо.
+   fetch → api.github.com/repos/yenichw/yenichw →
+   stargazers_count. Без авторизации лимит 60 запросов/час
+   на IP — для портфолио хватает. Кэшируем результат,
+   чтобы не дёргать API при каждом переходе на секцию. */
+let __stars=null;
+async function loadStars(){
+  const el=document.getElementById('ghStars');if(!el)return;
+  if(__stars!==null){el.textContent='★ '+__stars+' stars';return}
+  try{
+    const j=await(await fetch('https://api.github.com/repos/yenichw/yenichw')).json();
+    __stars=j.stargazers_count;
+    el.textContent='★ '+__stars+' stars';
+  }catch(e){/* API недоступен — остаётся '★ github' */}
+}
+
 function initBars(){
   document.querySelectorAll('#skills .skill').forEach((s,i)=>{
     const bar=s.querySelector('i'),p=s.dataset.p;
