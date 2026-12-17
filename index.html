@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>if(!localStorage.getItem('site-src-v3'))document.documentElement.style.visibility='hidden'</script>
+<script>if(!localStorage.getItem('site-src-v2'))document.documentElement.style.visibility='hidden'</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>yencihw</title>
@@ -20,7 +20,7 @@
     ноль сетевых запросов.
   · "Lazy load" stats: IntersectionObserver (бывший
     hx-trigger="revealed" требовал сервера).
-  · site-src-v3: editor.html может перезаписать этот файл
+  · site-src-v2: editor.html может перезаписать этот файл
     целиком через localStorage + bootstrap в конце body.
   ═══════════════════════════════════════════════════════════════
 -->
@@ -185,13 +185,12 @@ footer{
 <template id="frag-hero">
 <section style="padding:14vh 0 10vh;position:relative">
   <h1 style="font-family:'Unbounded';font-weight:800;font-size:clamp(3rem,11vw,9rem);line-height:.92;letter-spacing:-.04em">
-    CREATIVE<br>
-    <span style="color:transparent;-webkit-text-stroke:1.5px var(--ink)">DEVELOPER</span><br>
-    &amp; <span style="color:var(--acc)">DREAMER</span>
+    ЗДЕСЬ<br>
+    <span style="color:transparent;-webkit-text-stroke:1.5px var(--ink)">МОГЛА БЫТЬ</span><br>
+    &amp; <span style="color:var(--acc)">ВАША РЕКЛАМА</span>
   </h1>
   <p style="max-width:480px;color:var(--mut);line-height:1.8;margin-top:2.5rem;font-size:.95rem" data-i18n="hero.p">
     Привет. Я yencihw. Я не знаю что вы тут делаете,но если вы что то тут делаете,то вы знаете зачем вы здесь.
-    <b style="color:var(--ink)">он сделан на htmx и его можно редактировать</b>.
     Жми <b style="color:var(--acc)">редактируй</b> внизу справа.
   </p>
   <div style="display:flex;gap:1rem;margin-top:3rem;flex-wrap:wrap">
@@ -477,7 +476,7 @@ const I18N={
   "foot.3":{en:"open editor →",ru:"открыть редактор →"},
   "editbtn":{en:"✎ edit this site",ru:"✎ редактировать сайт"},
   "hero.kick":{en:"● available for remixing",ru:"● доступно для ремикса"},
-  "hero.p":{en:"Hi. I'm yencihw. I design interfaces that breathe,\n    and write code that doesn't break. This site is a living example:\n    <b style=\"color:var(--ink)\">it's built on htmx and you can edit it</b>.\n    Hit <b style=\"color:var(--acc)\">✎ edit this site</b> at bottom right.",ru:"Привет. Я yencihw. Проектирую интерфейсы, которые дышат,\n    и пишу код, который не ломается. Этот сайт — живой пример:\n    <b style=\"color:var(--ink)\">он сделан на htmx и его можно редактировать</b>.\n    Жми <b style=\"color:var(--acc)\">✎ edit this site</b> внизу справа."},
+  "hero.p":{en:"Hi. I'm yencihw. I design interfaces that breathe,\n    and write code that doesn't break. This site is a living example:\n    <b style=\"color:var(--ink)\"></b>.\n    Hit <b style=\"color:var(--acc)\">✎ edit this site</b> at bottom right.",ru:"Привет. Я yencihw. Проектирую интерфейсы, которые дышат,\n    и пишу код, который не ломается. Этот сайт — живой пример:\n    <b style=\"color:var(--ink)\">он сделан на htmx и его можно редактировать</b>.\n    Жми <b style=\"color:var(--acc)\">✎ edit this site</b> внизу справа."},
   "hero.works":{en:"see works →",ru:"смотреть работы →"},
   "hero.likes":{en:"♥ 0 remix-hugs",ru:"♥ 0 обнимашек"},
   "stats.coffee":{en:"cups of coffee",ru:"чашек кофе"},
@@ -502,31 +501,11 @@ const I18N={
 };
 let LANG=localStorage.getItem('site-lang')||'ru';   // язык по умолчанию — русский
 document.documentElement.lang=LANG;
-/* norm() — сравнение «пользователь изменил текст?» без учёта
-   пробелов и тегов: у hero.p внутри <b>, поэтому чистим теги
-   и схлопываем whitespace. */
-const normHtml=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-/* isCustomI18n(el): элемент с data-i18n, чей текст в разметке
-   ОТЛИЧАЕТСЯ от ru-строки словаря = «свой» текст (его вписал
-   посетитель в editor.html или автор в файле). Таким элементам
-   словарь НЕ указывает innerHTML — их переводит autoTranslate
-   по текстовым нодам, а в RU показывается исходник как есть. */
-function isCustomI18n(el){
-  const d=I18N[el.dataset.i18n];if(!d)return false;
-  if(el.dataset.origHtml===undefined)el.dataset.origHtml=el.innerHTML; // первый взгляд = чистая разметка
-  return normHtml(el.dataset.origHtml)!==normHtml(d.ru);
-}
 function applyLang(){
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const d=I18N[el.dataset.i18n];if(!d)return;
-    if(isCustomI18n(el)){
-      // «свой» текст: в RU возвращаем исходную разметку,
-      // в EN оставляем как есть — переведёт autoTranslate
-      if(LANG==='ru'&&el.dataset.origHtml!==undefined)el.innerHTML=el.dataset.origHtml;
-      return;
-    }
-    const v=d[LANG];if(v!==undefined)el.innerHTML=v;   // словарь: key → {en, ru}
+    const v=(I18N[el.dataset.i18n]||{})[LANG];  // словарь: key → {en, ru}
+    if(v!==undefined)el.innerHTML=v;
   });
   const b=document.getElementById('langBtn');if(b)b.textContent=LANG.toUpperCase();
   autoTranslate();   // второй слой: машинный перевод «своих» текстов
@@ -566,10 +545,7 @@ function collectTexts(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),out=[];let n;
   while(n=w.nextNode()){
     const p=n.parentElement;
-    if(!p)continue;
-    const di=p.closest('[data-i18n]');
-    if(di&&!isCustomI18n(di))continue;               // словарь уже перевёл;
-                                                    // «свои» тексты — переведём сами
+    if(!p||p.closest('[data-i18n]'))continue;          // переведено словарём
     if(p.closest('script,style,template,noscript'))continue;
     const t=n.nodeValue;
     if(t.trim().length<2||t.trim().length>400)continue;
@@ -653,7 +629,7 @@ document.addEventListener('mouseover',e=>{
 
    editor.html позволяет посетителю править index.html.
    Правки нельзя сохранить на сервере (статика) — поэтому
-   они лежат в localStorage['site-src-v3'].
+   они лежат в localStorage['site-src-v2'].
 
    При загрузке этот скрипт проверяет: есть ли оверрайд?
    · есть  → document.open/write/close перерисовывает
@@ -670,7 +646,7 @@ document.addEventListener('mouseover',e=>{
    есть ли оверрайд — чтобы не было вспышки оригинала.
 */
 if(!window.__sb){window.__sb=1;try{
-  var __o=localStorage.getItem('site-src-v3');
+  var __o=localStorage.getItem('site-src-v2');
   if(__o){document.open();document.write(__o);document.close()}
   else{document.documentElement.style.visibility=''}
 }catch(e){document.documentElement.style.visibility=''}}
