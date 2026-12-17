@@ -28,14 +28,14 @@
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#0a0a10;--ink:#e8e6df;--mut:#6b6b78;
-  --acc:#4dff88;--acc2:#7b5cff;--line:rgba(232,230,223,.12);
+  --bg:#0a0e1a;--ink:#e9edf5;--mut:#5d6b85;
+  --acc:#ffd60a;--acc2:#4d9fff;--line:rgba(233,237,245,.12);
 }
 body{
   background:var(--bg);color:var(--ink);
   font-family:'Space Grotesk',monospace;overflow-x:hidden;
 }
-::selection{background:var(--acc);color:#0a0a10}
+::selection{background:var(--acc);color:#0a0e1a}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 clamp(1.2rem,5vw,3rem)}
@@ -46,7 +46,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
    На тач-устройствах скрыт через @media(pointer:coarse). */
 #cdot,#cring{position:fixed;top:0;left:0;pointer-events:none;z-index:999;border-radius:50%}
 #cdot{width:6px;height:6px;background:var(--acc)}
-#cring{width:34px;height:34px;border:1px solid rgba(232,230,223,.4);transition:width .25s,height .25s,border-color .25s}
+#cring{width:34px;height:34px;border:1px solid rgba(233,237,245,.4);transition:width .25s,height .25s,border-color .25s}
 #cring.big{width:64px;height:64px;border-color:var(--acc)}
 @media(pointer:coarse){#cdot,#cring{display:none}}
 /* ── GRAIN ────────────────────────────────────────────────
@@ -67,7 +67,7 @@ header{
   position:fixed;top:0;left:0;right:0;z-index:100;
   display:flex;justify-content:space-between;align-items:center;
   padding:1.1rem clamp(1.2rem,5vw,3rem);
-  backdrop-filter:blur(12px);background:rgba(10,10,16,.6);
+  backdrop-filter:blur(12px);background:rgba(10,14,26,.6);
   border-bottom:1px solid var(--line);
 }
 .logo{font-family:'Unbounded';font-weight:800;font-size:1rem;letter-spacing:-.02em}
@@ -104,10 +104,10 @@ footer{
    index.html можно править и применять на лету. */
 #editBtn{
   position:fixed;bottom:20px;right:20px;z-index:200;
-  background:var(--acc);color:#0a0a10;font-weight:700;
+  background:var(--acc);color:#0a0e1a;font-weight:700;
   font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
   padding:.9rem 1.4rem;border-radius:99px;text-decoration:none;display:inline-block;
-  box-shadow:0 0 30px rgba(77,255,136,.35);transition:transform .2s;
+  box-shadow:0 0 30px rgba(255,214,10,.35);transition:transform .2s;
 }
 #editBtn:hover{transform:scale(1.05)}
 /* ── TOAST ────────────────────────────────────────────────
@@ -116,7 +116,7 @@ footer{
    задел на будущее (уведомления о действиях). */
 #toast{
   position:fixed;top:60px;left:50%;transform:translate(-50%,-20px);
-  background:var(--acc);color:#0a0a10;font-weight:700;font-size:.8rem;
+  background:var(--acc);color:#0a0e1a;font-weight:700;font-size:.8rem;
   padding:.7rem 1.3rem;border-radius:8px;z-index:400;
   opacity:0;transition:.35s;pointer-events:none;
 }
@@ -192,7 +192,7 @@ footer{
          ей не нужен htmx вообще. -->
     <button onclick="go('projects')"
       style="border:1px solid var(--acc);color:var(--acc);padding:1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
-      onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'"
+      onmouseover="this.style.background='var(--acc)';this.style.color='#0a0e1a'"
       onmouseout="this.style.background='';this.style.color='var(--acc)'">
       чекнуть награбленое →
   </div>
@@ -287,20 +287,20 @@ footer{
     ТОП 3 <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">ПИЗДАТЫХ ПРОЕКТА(НЕ ГОРЖУСЬ)</span>
   </h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem">
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,rgba(123,92,255,.25),transparent 50%),#0d0d15">
-      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">01</span>
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,rgba(77,159,255,.25),transparent 50%),#0f1626">
+      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">01</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">400</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быт ьваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 70%,rgba(77,255,136,.2),transparent 55%),#0d0d15">
-      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">02</span>
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 70%,rgba(255,214,10,.2),transparent 55%),#0f1626">
+      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">02</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
-    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:conic-gradient(from 200deg at 50% 50%,rgba(123,92,255,.15),rgba(77,255,136,.1),rgba(123,92,255,.15)),#0d0d15">
-      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">03</span>
+    <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:conic-gradient(from 200deg at 50% 50%,rgba(77,159,255,.15),rgba(255,214,10,.1),rgba(77,159,255,.15)),#0f1626">
+      <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.2)">03</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
       <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
@@ -326,7 +326,7 @@ footer{
     Сайт станет твоим.
   </p>
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
-    <a href="https://t.me/ggallinits" style="border:1px solid var(--acc);color:var(--acc);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'" onmouseout="this.style.background='';this.style.color='var(--acc)'">Telegram(бога ради,не надо)</a>
+    <a href="https://t.me/ggallinits" style="border:1px solid var(--acc);color:var(--acc);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.background='var(--acc)';this.style.color='#0a0e1a'" onmouseout="this.style.background='';this.style.color='var(--acc)'">Telegram(бога ради,не надо)</a>
     <a href="https://github.com/yenichw" target="_blank" rel="noopener" style="border:1px solid var(--line);color:var(--mut);padding:1.1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s" onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">⌥ github</a>
   </div>
 </section>
