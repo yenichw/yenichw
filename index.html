@@ -137,13 +137,11 @@ footer{
 <header>
   <a class="logo" href="#hero" data-sec="hero" onclick="return false">yen<em>cihw</em><span style="color:var(--mut);font-weight:400"></span></a>
   <nav>
-    <a href="#hero"     data-sec="hero"     onclick="return false" data-i18n="nav.home">Home</a>
-    <a href="#about"    data-sec="about"    onclick="return false" data-i18n="nav.about">About</a>
-    <a href="#skills"   data-sec="skills"   onclick="return false" data-i18n="nav.stack">Stack</a>
-    <a href="#projects" data-sec="projects" onclick="return false" data-i18n="nav.works">Works</a>
-    <a href="#contact"  data-sec="contact"  onclick="return false" data-i18n="nav.contact">Contact</a>
-    <button id="langBtn" title="toggle language"
-      style="background:none;border:1px solid var(--line);color:var(--mut);padding:.35rem .8rem;border-radius:99px;font-size:.6rem;letter-spacing:.2em;cursor:pointer;transition:.3s;font-family:inherit">RU</button>
+    <a href="#hero"     data-sec="hero"     onclick="return false">Home</a>
+    <a href="#about"    data-sec="about"    onclick="return false">About</a>
+    <a href="#skills"   data-sec="skills"   onclick="return false">Stack</a>
+    <a href="#projects" data-sec="projects" onclick="return false">Works</a>
+    <a href="#contact"  data-sec="contact"  onclick="return false">Contact</a>
   </nav>
 </header>
 
@@ -151,13 +149,13 @@ footer{
 
 <footer>
   <div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:.6rem">
-    <span data-i18n="foot.1">© 2026</span>
-    <span data-i18n="foot.2">two files.nothing else.</span>
-    <span><a href="editor.html" style="color:var(--acc)" data-i18n="foot.3">edit this site</a></span>
+    <span>© 2026</span>
+    <span>two files.nothing else.</span>
+    <span><a href="editor.html" style="color:var(--acc)">edit this site</a></span>
   </div>
 </footer>
 
-<a id="editBtn" href="editor.html" data-i18n="editbtn">edit</a>
+<a id="editBtn" href="editor.html">edit</a>
 
 <!-- ══════════ TEMPLATES ══════════
      Секции живут в <template> — браузер их не рендерит,
@@ -189,7 +187,7 @@ footer{
     <span style="color:transparent;-webkit-text-stroke:1.5px var(--ink)">МОГЛА БЫТЬ</span><br>
    <span style="color:var(--acc)">ВАША РЕКЛАМА</span>
   </h1>
-  <p style="max-width:480px;color:var(--mut);line-height:1.8;margin-top:2.5rem;font-size:.95rem" data-i18n="hero.p">
+  <p style="max-width:480px;color:var(--mut);line-height:1.8;margin-top:2.5rem;font-size:.95rem">
     Привет. Я yencihw. Я не знаю что вы тут делаете,но если вы что то тут делаете,то вы знаете зачем вы здесь.
     скроль <b style="color:var(--acc)">дальше,</b> до конца.
   </p>
@@ -203,14 +201,14 @@ footer{
     <button onclick="go('projects')"
       style="border:1px solid var(--acc);color:var(--acc);padding:1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
       onmouseover="this.style.background='var(--acc)';this.style.color='#0a0a10'"
-      onmouseout="this.style.background='';this.style.color='var(--acc)'" data-i18n="hero.works">
+      onmouseout="this.style.background='';this.style.color='var(--acc)'">
       чекнуть награбленое →
   </div>
 </section>
 <!-- stats монтируется IntersectionObserver'ом — см. app-скрипт.
      В fragments-версии это был hx-trigger="revealed" + hx-get. -->
 <div id="statsMount" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2.5rem 0;margin-top:4rem;display:flex;gap:3rem;flex-wrap:wrap;min-height:60px">
-  <span style="color:var(--mut);font-size:.75rem;letter-spacing:.2em" data-i18n="stats.loading">▸ stats loading when visible…</span>
+  <span style="color:var(--mut);font-size:.75rem;letter-spacing:.2em">▸ stats loading when visible…</span>
 </div>
 </template>
 
@@ -220,10 +218,10 @@ footer{
      из серверной версии (ему нужен был HTTP-запрос). -->
 <template id="frag-stats">
 <div style="display:flex;gap:3rem;flex-wrap:wrap;width:100%">
-  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem);color:var(--acc)">∞</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem" data-i18n="stats.coffee">чашек лвивського риздвяного</div></div>
-  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">0</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem" data-i18n="stats.shipped">задеплоеного</div></div>
-  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">1%</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem" data-i18n="stats.htmx">адекватного кода,о котором невозможно молчать.*</div></div>
-  <div style="align-self:center;font-size:.6rem;color:var(--mut);letter-spacing:.1em;max-width:200px" data-i18n="stats.note">*это правда,я проверил.</div>
+  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem);color:var(--acc)">∞</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">чашек лвивського риздвяного</div></div>
+  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">0</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">задеплоеного</div></div>
+  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">1%</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">адекватного кода,о котором невозможно молчать.*</div></div>
+  <div style="align-self:center;font-size:.6rem;color:var(--mut);letter-spacing:.1em;max-width:200px">*это правда,я проверил.</div>
 </div>
 </template>
 
@@ -233,12 +231,12 @@ footer{
      и это правильно. -->
 <template id="frag-about">
 <section style="padding:12vh 0">
-  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="about.kick">01 / manifesto</p>
+  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem">01 / manifesto</p>
   <h2 style="font-family:'Unbounded';font-weight:700;font-size:clamp(2rem,6vw,4.5rem);line-height:1.1;letter-spacing:-.03em;max-width:900px">
     ВЕБ — ЭТО ХОЛСТ.<br>
     <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">БРАУЗЕР — ТОЧНО НЕ ЯНДЕКС БРАУЗЕР.</span>
   </h2>
-  <p style="max-width:560px;color:var(--mut);line-height:1.9;margin-top:2.5rem" data-i18n="about.p">
+  <p style="max-width:560px;color:var(--mut);line-height:1.9;margin-top:2.5rem">
     Я верю, что интерфейс — это то,что может озолотить вас,<b style="color:var(--ink)">или то,что может вас обанкротить.</b>. От безумных прототипов до продуктов, которыми пользуются миллионы — моя суперсила превращать конфетку в говно.
   </p>
 </section>
@@ -253,7 +251,7 @@ footer{
      поэтому логика переехала в app-скрипт. -->
 <template id="frag-skills">
 <section style="padding:12vh 0">
-  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="skills.kick">02 / powers</p>
+  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem">02 / powers</p>
   <h2 style="font-family:'Unbounded';font-weight:700;font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.03em;margin-bottom:4rem">
     СТЕКИ &amp; <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">СУПЕРСИЛЫ</span>
   </h2>
@@ -292,7 +290,7 @@ footer{
      hx-on::click или hx-get, и htmx.process оживит его. -->
 <template id="frag-projects">
 <section style="padding:12vh 0">
-  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="proj.kick">03 / works</p>
+  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem">03 / works</p>
   <h2 style="font-family:'Unbounded';font-weight:700;font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.03em;margin-bottom:4rem">
     ТОП 3 <span style="color:transparent;-webkit-text-stroke:1px var(--ink)">ПИЗДАТЫХ ПРОЕКТА(НЕ ГОРЖУСЬ)</span>
   </h2>
@@ -300,19 +298,19 @@ footer{
     <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 20% 80%,rgba(123,92,255,.25),transparent 50%),#0d0d15">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">01</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">400</h3>
-      <p style="color:var(--mut);font-size:.85rem;line-height:1.6" data-i18n="proj.d1">Здесь могла быт ьваша реклама.</p>
+      <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быт ьваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
     <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 70%,rgba(77,255,136,.2),transparent 55%),#0d0d15">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">02</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
-      <p style="color:var(--mut);font-size:.85rem;line-height:1.6" data-i18n="proj.d2">Здесь могла быть ваша реклама.</p>
+      <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
     <article style="border:1px solid var(--line);padding:2.5rem;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:conic-gradient(from 200deg at 50% 50%,rgba(123,92,255,.15),rgba(77,255,136,.1),rgba(123,92,255,.15)),#0d0d15">
       <span style="position:absolute;top:1.5rem;right:1.8rem;font-family:'Unbounded';font-size:3rem;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(232,230,223,.2)">03</span>
       <h3 style="font-family:'Unbounded';font-size:1.6rem;font-weight:700;margin-bottom:.5rem">404</h3>
-      <p style="color:var(--mut);font-size:.85rem;line-height:1.6" data-i18n="proj.d3">Здесь могла быть ваша реклама.</p>
+      <p style="color:var(--mut);font-size:.85rem;line-height:1.6">Здесь могла быть ваша реклама.</p>
       <div style="display:flex;gap:.5rem;margin-top:1.2rem;flex-wrap:wrap"><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)">404</span><span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;border-radius:99px;color:var(--mut)"></span></div>
     </article>
   </div>
@@ -326,11 +324,11 @@ footer{
      чистый JS, htmx тут только "проводник". -->
 <template id="frag-contact">
 <section style="padding:14vh 0;text-align:center;min-height:60vh;display:flex;flex-direction:column;justify-content:center">
-  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem" data-i18n="contact.kick">04 / contact</p>
+  <p style="font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem">04 / contact</p>
   <h2 style="font-family:'Unbounded';font-weight:800;font-size:clamp(2.5rem,9vw,8rem);letter-spacing:-.05em;line-height:.95">
     ХОЧЕШЬ СПИЗДИТЬ<br><span style="background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent">САЙТ?</span>
   </h2>
-  <p style="color:var(--mut);margin:2rem auto;max-width:420px;line-height:1.8" data-i18n="contact.p">
+  <p style="color:var(--mut);margin:2rem auto;max-width:420px;line-height:1.8">
     жми <a href="editor.html" style="color:var(--acc)">edit</a> и
     впиши свои данные
     Сайт станет твоим.
@@ -400,7 +398,6 @@ function go(sec){
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
   location.hash=sec;
   initBars();statsArmed=false;armStats();  // statsArmed сбрасываем: hero мог вернуться заново
-  applyLang();  // после swap шаблон снова на русском — переводим заново
 }
 
 /* initBars() — анимация skill-баров.
@@ -450,76 +447,6 @@ document.querySelectorAll('[data-sec]').forEach(a=>{
    или вставил #projects в адрес → грузим нужную секцию.
    location.hash.slice(1) убирает '#' из '#projects' → 'projects'. */
 addEventListener('hashchange',()=>go(location.hash.slice(1)||'hero'));
-const I18N={
-  "nav.home":{en:"Home",ru:"Главная"},
-  "nav.about":{en:"About",ru:"Обо мне"},
-  "nav.stack":{en:"Stack",ru:"Стек"},
-  "nav.works":{en:"Works",ru:"Работы"},
-  "nav.contact":{en:"Contact",ru:"Контакт"},
-  "foot.1":{en:"© 2026 yencihw — remixed with htmx",ru:"© 2026 yencihw — сделано на htmx"},
-  "foot.2":{en:"two files. one site. zero backend.",ru:"два файла. один сайт. ноль бэкенда."},
-  "foot.3":{en:"open editor →",ru:"открыть редактор →"},
-  "editbtn":{en:"✎ edit this site",ru:"✎ редактировать сайт"},
-  "hero.kick":{en:"● available for remixing",ru:"● доступно для ремикса"},
-  "hero.p":{en:"Hi. I'm yencihw. I design interfaces that breathe,\n    and write code that doesn't break. This site is a living example:\n    <b style=\"color:var(--ink)\"></b>.\n    Hit <b style=\"color:var(--acc)\">✎ edit this site</b> at bottom right.",ru:"Привет. Я yencihw. Проектирую интерфейсы, которые дышат,\n    и пишу код, который не ломается. Этот сайт — живой пример:\n    <b style=\"color:var(--ink)\">он сделан на htmx и его можно редактировать</b>.\n    Жми <b style=\"color:var(--acc)\">✎ edit this site</b> внизу справа."},
-  "hero.works":{en:"see works →",ru:"смотреть работы →"},
-  "hero.likes":{en:"♥ 0 remix-hugs",ru:"♥ 0 обнимашек"},
-  "stats.coffee":{en:"cups of coffee",ru:"чашек кофе"},
-  "stats.shipped":{en:"projects shipped",ru:"проектов сдано"},
-  "stats.htmx":{en:"htmx-powered*",ru:"на htmx*"},
-  "stats.note":{en:"*ну почти. этот сайт — доказательство.",ru:"*well, almost. this site is the proof."},
-  "stats.loading":{en:"▸ stats loading when visible…",ru:"▸ статистика появится при прокрутке…"},
-  "about.kick":{en:"01 / manifesto",ru:"01 / манифест"},
-  "about.p":{en:"I believe an interface isn't a set of buttons — it's <b style=\"color:var(--ink)\">an emotion you can touch</b>. From crazy prototypes to products used by millions — my superpower is turning abstract fantasies into pixels.",ru:"Я верю, что интерфейс — это не набор кнопок, а <b style=\"color:var(--ink)\">эмоция, которую можно потрогать</b>. От безумных прототипов до продуктов, которыми пользуются миллионы — моя суперсила превращать абстрактные фантазии в пиксели."},
-  "lbl.focus":{en:"focus",ru:"фокус"},
-  "lbl.stack":{en:"stack",ru:"стек"},
-  "lbl.coffee":{en:"coffee",ru:"кофе"},
-  "lbl.vibe":{en:"vibe",ru:"вайб"},
-  "skills.kick":{en:"02 / powers",ru:"02 / суперсилы"},
-  "proj.kick":{en:"03 / works",ru:"03 / работы"},
-  "proj.d1":{en:"An interactive star map with realtime data. 60fps on weak devices.",ru:"Интерактивная карта звёзд с realtime-данными. 60fps на слабых устройствах."},
-  "proj.d2":{en:"A micro-blog with glitch aesthetics and a generative cover for every post.",ru:"Микро-блог с glitch-эстетикой и генеративной обложкой для каждой статьи."},
-  "proj.d3":{en:"Audio-reactive visualizer: FFT → shaders → real-time psychedelia.",ru:"Аудио-реактивный визуализатор: FFT → шейдеры → психоделика в реальном времени."},
-  "contact.kick":{en:"04 / contact",ru:"04 / контакт"},
-  "contact.p":{en:"Open <a href=\"editor.html\" style=\"color:var(--acc)\">editor.html</a>,\n    type something right into the code → apply.\n    Your site becomes your portfolio in 30 seconds.",ru:"Открой <a href=\"editor.html\" style=\"color:var(--acc)\">editor.html</a> и\n    впиши что-то прямо в код → apply.\n    Сайт станет твоим портфолио за 30 секунд."},
-  "contact.copy":{en:"copy link to this remix",ru:"скопировать ссылку на ремикс"},
-};
-let LANG=localStorage.getItem('site-lang')||'ru';   // язык по умолчанию — русский
-document.documentElement.lang=LANG;
-/* normHtml — сравнение «пользователь изменил текст?» без
-   учёта пробелов и тегов (внутри hero.p есть <b>). */
-const normHtml=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-/* isCustomI18n(el): «свой» текст = НЕ совпадает ни с en,
-   ни с ru строкой словаря. Важно: часть разметки изначально
-   на английском ('see works →', 'Home') — для неё словарь
-   хранит русский перевод, и это НЕ custom: кнопка честно
-   покажет 'see works →' в EN и 'смотреть работы →' в RU.
-   А вот текст, вписанный посетителем/автором, словарь
-   не знает → в RU исходник, в EN машинный перевод. */
-function isCustomI18n(el){
-  const d=I18N[el.dataset.i18n];if(!d)return false;
-  if(el.dataset.origHtml===undefined)el.dataset.origHtml=el.innerHTML;
-  const o=normHtml(el.dataset.origHtml);
-  return o!==normHtml(d.ru)&&o!==normHtml(d.en);
-}
-function applyLang(){
-  document.documentElement.lang=LANG;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const d=I18N[el.dataset.i18n];if(!d)return;
-    if(isCustomI18n(el)){
-      if(LANG==='ru'&&el.dataset.origHtml!==undefined)el.innerHTML=el.dataset.origHtml;
-      return;   // custom: в EN остаётся исходник (auto-i18n удалён)
-    }
-    const v=d[LANG];if(v!==undefined)el.innerHTML=v;   // словарь: key → {en, ru}
-  });
-  const b=document.getElementById('langBtn');if(b)b.textContent=LANG.toUpperCase();
-}
-
-document.getElementById('langBtn').addEventListener('click',()=>{
-  LANG=LANG==='ru'?'en':'ru';
-  localStorage.setItem('site-lang',LANG);
-  applyLang();
-});
 
 /* Инициализация: go() при загрузке страницы.
    Это точный эквивалент hx-trigger="load" из fragments-версии —
