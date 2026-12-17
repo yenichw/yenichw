@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>editor — index.html</title>
+<!--
+  editor.html — IDE для index.html (весь сайт одним файлом).
+  Правишь код → ⚡ apply → localStorage['site-src-v2']
+  → index.html перерисовывает себя через bootstrap в конце body.
+  Это и есть "двухфайловый" режим: editor + site.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0d12;--panel:#111118;--panel2:#16161f;
+  --ink:#d6d4cc;--mut:#5c5c6e;--line:#23232e;
+  --acc:#4dff88;--acc2:#7b5cff;
+  --kw:#c792ea;--str:#c3e88d;--num:#f78c6c;--tag:#82aaff;--com:#546178;--fn:#ffcb6b;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:13px;display:flex;flex-direction:column}
+::selection{background:rgba(77,255,136,.25)}
+#topbar{height:38px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;flex-shrink:0;user-select:none}
+#topbar .lights{display:flex;gap:7px;padding:0 14px}
+#topbar .lights i{width:11px;height:11px;border-radius:50%}
+#topbar .lights i:nth-child(1){background:#ff5f57}
+#topbar .lights i:nth-child(2){background:#febc2e}
+#topbar .lights i:nth-child(3){background:#28c840}
+#tabs{display:flex;height:100%;overflow:hidden}
+.tab{padding:0 14px;display:flex;align-items:center;gap:8px;color:var(--mut);border-right:1px solid var(--line);font-size:12px;white-space:nowrap}
+.tab.active{background:var(--bg);color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);display:none}
+.tab.dirty .dot{display:block}
+.tab .ro{font-size:9px;color:var(--acc2);border:1px solid var(--acc2);border-radius:3px;padding:0 3px}
+#topbar .spacer{flex:1}
+.tbtn{margin-right:8px;padding:5px 13px;font-size:10.5px;letter-spacing:.12em;background:none;border:1px solid var(--line);color:var(--mut);border-radius:4px;font-family:inherit;text-transform:uppercase;cursor:pointer}
+.tbtn:hover{color:var(--acc);border-color:var(--acc)}
+.tbtn.primary{background:var(--acc);color:#0d0d12;border-color:var(--acc);font-weight:700}
+.tbtn.primary:hover{box-shadow:0 0 16px rgba(77,255,136,.4)}
+#main{flex:1;display:flex;min-height:0}
+#side{width:210px;background:var(--panel);border-right:1px solid var(--line);flex-shrink:0;overflow-y:auto}
+#side::-webkit-scrollbar{width:6px}
+#side::-webkit-scrollbar-thumb{background:var(--line)}
+.side-title{padding:14px 16px 8px;font-size:10px;letter-spacing:.25em;color:var(--mut);text-transform:uppercase}
+.file{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 26px;color:var(--mut);cursor:pointer;font-size:12px;white-space:nowrap}
+.file:hover{background:var(--panel2);color:var(--ink)}
+.file.active{background:rgba(77,255,136,.08);color:var(--ink)}
+.file svg{width:12px;height:12px;fill:var(--tag);flex-shrink:0}
+.file .badge{margin-left:auto;font-size:9px;background:var(--acc);color:#0d0d12;border-radius:3px;padding:1px 4px;display:none}
+.file.active .badge,.file.dirty .badge{display:block}
+.file.dirty .badge{background:var(--acc2);color:#fff}
+#legend{padding:12px 16px;font-size:10px;color:var(--mut);line-height:1.8;border-top:1px solid var(--line)}
+#legend b{color:var(--acc);font-weight:400}
+#editorWrap{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0a10}
+#editorScroll{flex:1;overflow:auto;position:relative}
+#editorScroll::-webkit-scrollbar{width:10px;height:10px}
+#editorScroll::-webkit-scrollbar-thumb{background:#2a2a38;border-radius:5px;border:2px solid #0a0a10}
+#code{display:flex;min-width:max-content;padding:12px 0 40vh;font-size:12.5px;line-height:1.7}
+#gutter{position:sticky;left:0;background:#0a0a10;text-align:right;padding:0 14px 0 16px;color:#3a3a4a;user-select:none;border-right:1px solid var(--line);flex-shrink:0}
+#gutter div{height:1.7em}
+#gutter div.cur{color:var(--acc)}
+#src{white-space:pre;padding-right:40px;tab-size:2;position:relative}
+#src.hide{display:none}
+#ta{flex:1;min-width:0;resize:none;border:none;outline:none;background:#0a0a10;color:var(--ink);font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:12.5px;line-height:1.7;padding:0 40px 0 0;white-space:pre;overflow:auto;tab-size:2;caret-color:var(--acc);display:none}
+#ta.show{display:block}
+#ta::selection{background:rgba(77,255,136,.22)}
+#cursorLine{position:absolute;left:0;right:0;height:1.7em;background:rgba(77,255,136,.05);pointer-events:none;display:none}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;letter-spacing:.2em;gap:10px;background:#0a0a10;z-index:5}
+#loading .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tok-com{color:var(--com);font-style:italic}
+.tok-str{color:var(--str)}
+.tok-kw{color:var(--kw)}
+.tok-num{color:var(--num)}
+.tok-tag{color:var(--tag)}
+.tok-fn{color:var(--fn)}
+#splitter{width:5px;cursor:col-resize;background:var(--line);flex-shrink:0}
+#splitter:hover,#splitter.drag{background:var(--acc)}
+#previewPane{flex:0 0 44%;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#08080c;min-width:260px}
+#previewPane.hidden{display:none}
+#previewBar{height:34px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:11px;color:var(--mut)}
+#previewBar .url{flex:1;background:#0d0d12;border:1px solid var(--line);border-radius:4px;padding:3px 10px;color:var(--acc);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#previewBar button{background:none;border:1px solid var(--line);color:var(--mut);font-family:inherit;font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer}
+#previewBar button:hover{color:var(--acc);border-color:var(--acc)}
+#preview{flex:1;border:none;background:#fff}
+#statusbar{height:24px;background:var(--acc);color:#0d0d12;display:flex;align-items:center;font-size:11px;flex-shrink:0}
+#statusbar .item{padding:0 12px;height:100%;display:flex;align-items:center;gap:5px}
+#statusbar .item+.item{border-left:1px solid rgba(13,13,18,.25)}
+#statusbar .right{margin-left:auto}
+#statusbar .blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#toast{position:fixed;bottom:40px;left:50%;transform:translate(-50%,10px);background:var(--acc);color:#0d0d12;font-weight:700;font-size:.8rem;padding:.7rem 1.3rem;border-radius:8px;z-index:99;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){#side{display:none}}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div id="tabs"></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="editBtn">✎ edit</button>
+  <button class="tbtn primary" id="applyBtn">⚡ apply</button>
+</div>
+
+<div id="main">
+  <div id="side">
+    <div class="side-title">EXPLORER</div>
+    <div class="file active" id="fileIdx">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 2 4 4h-4V4Z"/>index.html<span class="badge">●</span>
+    </div>
+    <div id="legend">
+      правишь <b>index.html</b> целиком<br>
+      <b>⚡ apply</b> → localStorage → сайт перерисовывается<br>
+      bootstrap живёт в конце <b>&lt;body&gt;</b>
+    </div>
+  </div>
+
+  <div id="editorWrap">
+    <div id="editorScroll">
+      <div id="loading"><div class="spin"></div>loading source…</div>
+      <div id="cursorLine"></div>
+      <div id="code"><div id="gutter"></div><div id="src"></div><textarea id="ta" spellcheck="false" hidden></textarea></div>
+    </div>
+  </div>
+
+  <div id="splitter"></div>
+
+  <div id="previewPane">
+    <div id="previewBar">
+      <div class="url">/index.html — live preview</div>
+      <button id="hideBtn">hide</button>
+    </div>
+    <iframe id="preview" src="index.html"></iframe>
+  </div>
+</div>
+
+<div id="statusbar">
+  <div class="item" id="lnCol">Ln 1, Col 1</div>
+  <div class="item">UTF-8</div>
+  <div class="item">whole document</div>
+  <div class="item right">⚡ editor.mode — site-src-v2</div>
+  <div class="item"><span class="blink">●</span></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const FILE='index.html',KEY='site-src-v2';
+let sources={},orig={},editMode=false;
+const scroll=$('#editorScroll'),gutter=$('#gutter'),cursorLine=$('#cursorLine'),
+      lnCol=$('#lnCol'),srcEl=$('#src'),ta=$('#ta'),
+      editBtn=$('#editBtn'),applyBtn=$('#applyBtn'),resetBtn=$('#resetBtn'),
+      preview=$('#preview'),fileIdx=$('#fileIdx');
+const LH=21.25;
+const tabsEl=$('#tabs');
+const t=document.createElement('div');
+t.className='tab active';t.dataset.file=FILE;
+t.innerHTML='index.html<span class="dot"></span>';
+tabsEl.appendChild(t);
+
+let overrides={};
+try{overrides=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(typeof overrides!=='object'||!overrides)overrides={};
+
+/* ═══ SYNTAX ═══ */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function highlight(code){
+  return code.split('\n').map(line=>{
+    const l=esc(line);let out='',i=0;
+    const re=/(<!--[\s\S]*?-->)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(<\/?[a-zA-Z][\w-]*|\/?>)|(\b(?:const|let|var|function|return|if|else|for|while|do|new|class|extends|import|export|from|default|await|async|try|catch|finally|throw|typeof|instanceof|in|of|switch|case|break|continue|this|true|false|null|undefined|void|delete|yield|static|get|set)\b)|(\b\d+\.?\d*\b)|([a-zA-Z_$][\w$]*(?=\())/g;
+    let m;
+    while((m=re.exec(l))){
+      if(m.index>i)out+=l.slice(i,m.index);
+      const t=m[0];
+      if(m[1]!==undefined)out+=`<span class="tok-com">${t}</span>`;
+      else if(m[2]!==undefined){
+        if(t.startsWith('<!--'))out+=`<span class="tok-com">${t}</span>`;
+        else if(t.startsWith('<'))out+=`<span class="tok-tag">${t}</span>`;
+        else out+=`<span class="tok-str">${t}</span>`;
+      }
+      else if(m[3]!==undefined)out+=`<span class="tok-tag">${t}</span>`;
+      else if(m[4]!==undefined)out+=`<span class="tok-kw">${t}</span>`;
+      else if(m[5]!==undefined)out+=`<span class="tok-num">${t}</span>`;
+      else if(m[6]!==undefined)out+=`<span class="tok-fn">${t}</span>`;
+      i=re.lastIndex;
+    }
+    return out+l.slice(i);
+  }).join('\n');
+}
+function buildGutter(n){
+  let h='';for(let i=1;i<=n;i++)h+=`<div data-l="${i}">${i}</div>`;
+  gutter.innerHTML=h;
+}
+function render(code){
+  const lines=code.split('\n');
+  buildGutter(lines.length);
+  srcEl.innerHTML=highlight(code);
+  $('#loading').style.display='none';
+  const caret=document.createElement('span');
+  caret.style.cssText='display:inline-block;width:8px;height:15px;background:var(--acc);vertical-align:-2px;animation:blink 1.1s steps(1) infinite;margin-left:2px';
+  srcEl.appendChild(document.createTextNode('\n'));srcEl.appendChild(caret);
+}
+
+/* ═══ LOAD ═══ */
+async function loadFile(){
+  if(editMode)exitEdit();
+  if(sources[FILE]===undefined){
+    try{sources[FILE]=await (await fetch(FILE+'?v='+Date.now())).text();orig[FILE]=sources[FILE]}
+    catch(e){sources[FILE]='// failed to load '+FILE;orig[FILE]=sources[FILE]}
+  }
+  render(bufferOf());updateDirty();scroll.scrollTop=0;
+}
+
+/* ═══ EDIT ═══ */
+function bufferOf(){return editMode?ta.value:(overrides.site||sources[FILE])}
+function pristineOf(){return overrides.site||orig[FILE]}
+function syncTa(){
+  const n=ta.value.split('\n').length;
+  buildGutter(n);
+  ta.style.height=Math.max(scroll.clientHeight-30,n*LH+30)+'px';
+  updatePos();
+}
+function updatePos(){
+  const up=ta.value.slice(0,ta.selectionStart);
+  lnCol.textContent=`Ln ${up.split('\n').length}, Col ${up.length-up.lastIndexOf('\n')}`;
+}
+function updateDirty(){
+  const dirty=bufferOf()!==pristineOf();
+  tabsEl.querySelector('.tab').classList.toggle('dirty',dirty);
+  fileIdx.classList.toggle('dirty',dirty);
+}
+function enterEdit(){
+  editMode=true;ta.value=bufferOf();
+  srcEl.classList.add('hide');ta.classList.add('show');ta.hidden=false;
+  editBtn.textContent='✓ done';editBtn.style.color='var(--acc)';editBtn.style.borderColor='var(--acc)';
+  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+  syncTa();updateDirty();
+}
+function exitEdit(){
+  editMode=false;
+  ta.classList.remove('show');ta.hidden=true;srcEl.classList.remove('hide');
+  editBtn.textContent='✎ edit';editBtn.style.color='';editBtn.style.borderColor='';
+  render(bufferOf());updateDirty();
+}
+editBtn.addEventListener('click',()=>editMode?exitEdit():enterEdit());
+ta.addEventListener('input',()=>{syncTa();updateDirty()});
+ta.addEventListener('keyup',updatePos);ta.addEventListener('click',updatePos);
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();
+    const s=ta.selectionStart,en=ta.selectionEnd;
+    ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(en);
+    ta.selectionStart=ta.selectionEnd=s+2;syncTa();updateDirty();}
+  if(e.key==='Escape')exitEdit();
+});
+
+/* ═══ APPLY ═══ */
+function reloadPreview(){preview.src='about:blank';setTimeout(()=>preview.src='index.html?ts='+Date.now(),60)}
+applyBtn.addEventListener('click',()=>{
+  overrides.site=editMode?ta.value:bufferOf();
+  localStorage.setItem(KEY,JSON.stringify(overrides));
+  if(editMode)exitEdit();else render(overrides.site);
+  updateDirty();reloadPreview();
+  toast('⚡ index.html → your version is live');
+});
+$('#hideBtn').addEventListener('click',()=>{$('#previewPane').classList.toggle('hidden');$('#splitter').classList.toggle('hidden')});
+
+/* ═══ SPLITTER ═══ */
+const splitter=$('#splitter'),editorWrap=$('#editorWrap'),previewPane=$('#previewPane'),main=$('#main');
+let dragging=false;
+splitter.addEventListener('mousedown',()=>dragging=true);
+addEventListener('mousemove',e=>{
+  if(!dragging)return;
+  const r=main.getBoundingClientRect();
+  const pct=Math.min(75,Math.max(25,(e.clientX-r.left)/r.width*100));
+  editorWrap.style.flex=`0 0 ${pct}%`;previewPane.style.flex=`0 0 ${100-pct}%`;
+});
+addEventListener('mouseup',()=>dragging=false);
+
+/* ═══ MISC ═══ */
+scroll.addEventListener('click',e=>{
+  const r=$('#code').getBoundingClientRect();
+  const y=e.clientY-r.top+scroll.scrollTop-12;
+  const line=Math.max(1,Math.min(src_lineCount(),Math.floor(y/LH)+1));
+  lnCol.textContent=`Ln ${line}, Col 1`;
+  gutter.querySelectorAll('div').forEach(d=>d.classList.toggle('cur',+d.dataset.l===line));
+  cursorLine.style.display='block';cursorLine.style.top=(12+(line-1)*LH)+'px';
+});
+function src_lineCount(){return editMode?ta.value.split('\n').length:srcEl.innerHTML.split('\n').length}
+let tt;function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='s'){e.preventDefault();applyBtn.click()}});
+
+loadFile();
+</script>
+</body>
+</html>
