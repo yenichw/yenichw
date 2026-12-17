@@ -480,31 +480,6 @@ document.querySelectorAll('[data-sec]').forEach(a=>{
    или вставил #projects в адрес → грузим нужную секцию.
    location.hash.slice(1) убирает '#' из '#projects' → 'projects'. */
 addEventListener('hashchange',()=>go(location.hash.slice(1)||'hero'));
-
-/* ── РЕКУРСИЯ: встроенный редактор ──────────────────────────
-   Делегированный клик-лисенер на document: любой клик по
-   <a href="editor.html"> (в шапке, футере, hero-кнопке,
-   contact-секции — и в будущем где угодно) перехватывается
-   и открывает #edOverlay вместо навигации.
-   · iframe.src ставится один раз — редактор не перезагружается
-     при повторных открытиях (сохраняет несохранённый буфер).
-   · Закрытие: кнопка, Esc, клик по бару (не по iframe).
-   · Внутри редактора его превью — это index.html, где
-     снова работает эта же механика → редактор в редакторе. */
-const edOv=document.getElementById('edOverlay'),edFr=document.getElementById('edFrame');
-document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href="editor.html"]');
-  if(!a)return;
-  e.preventDefault();
-  if(!edFr.src)edFr.src='editor.html';
-  edOv.classList.add('open');
-});
-document.getElementById('edClose').addEventListener('click',()=>edOv.classList.remove('open'));
-document.getElementById('edBar').addEventListener('click',e=>{
-  if(e.target.id==='edBar'||e.target.closest('.sp'))edOv.classList.remove('open');
-});
-addEventListener('keydown',e=>{if(e.key==='Escape')edOv.classList.remove('open')});
-
 const I18N={
   "nav.home":{en:"Home",ru:"Главная"},
   "nav.about":{en:"About",ru:"Обо мне"},
@@ -548,6 +523,90 @@ function applyLang(){
     if(v!==undefined)el.innerHTML=v;
   });
   const b=document.getElementById('langBtn');if(b)b.textContent=LANG.toUpperCase();
+  autoTranslate();   // второй слой: машинный перевод «своих» текстов
+}
+
+/* ── АВТО-ПЕРЕВОД (auto-i18n) ────────────────────────────────
+   Словарь I18N покрывает штатные строки. Но посетитель
+   может написать в editor.html ЧТО УГОДНО — словаря для
+   этого нет. Поэтому второй слой: всё, что не покрыто
+   словарём, переводится машинно через Google Translate
+   (бесплатный endpoint translate_a/single, без ключа).
+
+   Механика:
+   · collectTexts() собирает текстовые ноды внутри #content,
+     пропуская поддеревья [data-i18n] (их перевёл словарь),
+     script/style и строки без букв ('42', '∞', '→').
+   · origMap (WeakMap) хранит ИСХОДНЫЙ текст каждой ноды —
+     иначе при переключении языка переводился бы уже
+     переведённый текст («перевод перевода»).
+   · TCACHE в localStorage кэширует пары «исходник|язык» —
+     повторные переключения и визиты мгновенны и бесплатны.
+   · Эвристика направления: если целевой язык RU и в тексте
+     уже есть кириллица — пропускаем; если EN и кириллицы
+     нет — пропускаем. API зовём только когда реально надо.
+   · Перевод идёт пулом из 5 параллельных запросов.
+     autoSeq гасит устаревшие запуски: если юзер быстро
+     переключил язык, ответы старого перевода отбрасываются.
+   · Ошибка сети → остаётся исходный текст, сайт не ломается. */
+const TCACHE_KEY='i18n-auto-v1';
+let TCACHE={};try{TCACHE=JSON.parse(localStorage.getItem(TCACHE_KEY)||'{}')}catch(e){}
+function saveT(){try{localStorage.setItem(TCACHE_KEY,JSON.stringify(TCACHE))}catch(e){}}
+const origMap=new WeakMap();           // Text → исходный nodeValue
+const hasCyr=t=>/[Ѐ-ӿ]/.test(t);
+const hasLetters=t=>/[A-Za-zА-Яа-яЁё]{2}/.test(t);
+
+function collectTexts(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),out=[];let n;
+  while(n=w.nextNode()){
+    const p=n.parentElement;
+    if(!p||p.closest('[data-i18n]'))continue;          // переведено словарём
+    if(p.closest('script,style,template,noscript'))continue;
+    const t=n.nodeValue;
+    if(t.trim().length<2||t.trim().length>400)continue;
+    if(!hasLetters(t))continue;
+    out.push(n);
+  }
+  return out;
+}
+function origOf(node){
+  let o=origMap.get(node);
+  if(o===undefined){o=node.nodeValue;origMap.set(node,o)}
+  return o;
+}
+async function gtx(text,to){
+  const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
+    +encodeURIComponent(to)+'&dt=t&q='+encodeURIComponent(text);
+  const j=await (await fetch(u)).json();
+  return j[0].map(x=>x[0]).join('');
+}
+let autoSeq=0;   // номер запуска: побеждает только последний
+async function autoTranslate(){
+  const seq=++autoSeq,lang0=LANG,to=lang0==='ru'?'ru':'en';
+  const jobs=collectTexts(content).map(n=>{
+    const o=origOf(n),m=o.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    return{n,src:m[2],pre:m[1],post:m[3]};
+  }).filter(j=>j.src.length>1&&hasLetters(j.src));
+  let idx=0;
+  async function worker(){
+    while(idx<jobs.length){
+      const j=jobs[idx++];
+      // эвристика: уже на целевом языке — не тратим запрос
+      if(to==='ru'?hasCyr(j.src):!hasCyr(j.src)){
+        if(document.contains(j.n))j.n.nodeValue=j.pre+j.src+j.post;
+        continue;
+      }
+      const ck=j.src+'|'+to;
+      let tr=TCACHE[ck];
+      if(tr===undefined){
+        try{tr=await gtx(j.src,to)}catch(e){tr=j.src}
+        TCACHE[ck]=tr;saveT();
+      }
+      if(seq===autoSeq&&LANG===lang0&&document.contains(j.n))
+        j.n.nodeValue=j.pre+tr+j.post;
+    }
+  }
+  await Promise.all(Array.from({length:5},worker));
 }
 document.getElementById('langBtn').addEventListener('click',()=>{
   LANG=LANG==='ru'?'en':'ru';
