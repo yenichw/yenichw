@@ -100,19 +100,6 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
   <button class="tbtn primary" id="applyBtn">⚡ apply</button>
 </div>
 
-<div id="main">
-  <div id="side">
-    <div class="side-title">EXPLORER</div>
-    <div class="file active" id="fileIdx">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 2 4 4h-4V4Z"/>index.html<span class="badge">●</span>
-    </div>
-    <div id="legend">
-      правишь <b>index.html</b> целиком<br>
-      <b>⚡ apply</b> → localStorage → сайт перерисовывается<br>
-      bootstrap живёт в конце <b>&lt;body&gt;</b>
-    </div>
-  </div>
-
   <div id="editorWrap">
     <div id="editorScroll">
       <div id="loading"><div class="spin"></div>loading source…</div>
@@ -125,7 +112,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
 
   <div id="previewPane">
     <div id="previewBar">
-      <div class="url">/index.html — live preview</div>
+      <div class="url">/index.html</div>
       <button id="hideBtn">hide</button>
     </div>
     <iframe id="preview" src="index.html"></iframe>
@@ -136,7 +123,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
   <div class="item" id="lnCol">Ln 1, Col 1</div>
   <div class="item">UTF-8</div>
   <div class="item">whole document</div>
-  <div class="item right">⚡ editor.mode — site-src-v4</div>
+  <div class="item right">editor — site-src-v4</div>
   <div class="item"><span class="blink">●</span></div>
 </div>
 
