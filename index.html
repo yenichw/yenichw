@@ -504,16 +504,19 @@ addEventListener('wheel',e=>{
     if(e.deltaY>0)tryFlip('next');else tryFlip('prev');
   }else if(scrollY<=2&&e.deltaY<0)tryFlip('prev');
 },{passive:true});
-/* touch: «вверх» на тачах = свайп вниз пальцем (контент
-   тянется вниз). Ловим touchmove, dy<-30 = резкий свайп. */
+/* touch: считаем СУММАРНЫЙ сдвиг от touchstart до touchend.
+   Старый вариант мерил dy каждого touchmove — а события
+   прилетают мелкими порциями по 2-10px, порог 30 никогда
+   не достигался: свайп «назад» на мобиле не работал.
+   touchend даёт полную длину жеста: >60px = свайп. */
 let ty=0;
 addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{
-  const y=e.touches[0].clientY,d=ty-y;ty=y;
+addEventListener('touchend',e=>{
+  const d=ty-e.changedTouches[0].clientY;   // >0 = палец вверх (next)
   const canScroll=document.documentElement.scrollHeight>innerHeight+4;
-  if(!canScroll){
-    if(d>30)tryFlip('next');else if(d<-30)tryFlip('prev');  // свайп вверх=next, вниз=prev
-  }else if(scrollY<=2&&d<-30)tryFlip('prev');
+  if(!canScroll){                            // секция короче окна
+    if(d>60)tryFlip('next');else if(d<-60)tryFlip('prev');
+  }else if(scrollY<=2&&d<-60)tryFlip('prev'); // скроллимый верх + свайп вниз
 },{passive:true});
 
 /* Инициализация: go() при загрузке страницы.

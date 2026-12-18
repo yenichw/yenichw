@@ -47,7 +47,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
 .file.dirty .badge{background:var(--acc2);color:#fff}
 #legend{padding:12px 16px;font-size:10px;color:var(--mut);line-height:1.8;border-top:1px solid var(--line)}
 #legend b{color:var(--acc);font-weight:400}
-#editorWrap{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0a10}
+#editorWrap{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:#0a0a10}
 #editorScroll{flex:1;overflow:auto;position:relative}
 #editorScroll::-webkit-scrollbar{width:10px;height:10px}
 #editorScroll::-webkit-scrollbar-thumb{background:#2a2a38;border-radius:5px;border:2px solid #0a0a10}
@@ -70,15 +70,6 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
 .tok-num{color:var(--num)}
 .tok-tag{color:var(--tag)}
 .tok-fn{color:var(--fn)}
-#splitter{width:5px;cursor:col-resize;background:var(--line);flex-shrink:0}
-#splitter:hover,#splitter.drag{background:var(--acc)}
-#previewPane{flex:0 0 44%;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#08080c;min-width:260px}
-#previewPane.hidden{display:none}
-#previewBar{height:34px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:11px;color:var(--mut)}
-#previewBar .url{flex:1;background:#0d0d12;border:1px solid var(--line);border-radius:4px;padding:3px 10px;color:var(--acc);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#previewBar button{background:none;border:1px solid var(--line);color:var(--mut);font-family:inherit;font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer}
-#previewBar button:hover{color:var(--acc);border-color:var(--acc)}
-#preview{flex:1;border:none;background:#fff}
 #statusbar{height:24px;background:var(--acc);color:#0d0d12;display:flex;align-items:center;font-size:11px;flex-shrink:0}
 #statusbar .item{padding:0 12px;height:100%;display:flex;align-items:center;gap:5px}
 #statusbar .item+.item{border-left:1px solid rgba(13,13,18,.25)}
@@ -108,16 +99,7 @@ body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monos
     </div>
   </div>
 
-  <div id="splitter"></div>
 
-  <div id="previewPane">
-    <div id="previewBar">
-      <div class="url">/index.html</div>
-      <button id="hideBtn">hide</button>
-    </div>
-    <iframe id="preview" src="index.html"></iframe>
-  </div>
-</div>
 
 <div id="statusbar">
   <div class="item" id="lnCol">Ln 1, Col 1</div>
@@ -135,8 +117,7 @@ const FILE='index.html',KEY='site-src-v4';
 let sources={},orig={},editMode=false;
 const scroll=$('#editorScroll'),gutter=$('#gutter'),cursorLine=$('#cursorLine'),
       lnCol=$('#lnCol'),srcEl=$('#src'),ta=$('#ta'),
-      editBtn=$('#editBtn'),applyBtn=$('#applyBtn'),resetBtn=$('#resetBtn'),
-      preview=$('#preview'),fileIdx=$('#fileIdx');
+      editBtn=$('#editBtn'),applyBtn=$('#applyBtn');
 const LH=21.25;
 const tabsEl=$('#tabs');
 const t=document.createElement('div');
@@ -213,7 +194,6 @@ function updatePos(){
 function updateDirty(){
   const dirty=bufferOf()!==pristineOf();
   tabsEl.querySelector('.tab').classList.toggle('dirty',dirty);
-  fileIdx.classList.toggle('dirty',dirty);
 }
 function enterEdit(){
   editMode=true;ta.value=bufferOf();
@@ -240,27 +220,13 @@ ta.addEventListener('keydown',e=>{
 });
 
 /* ═══ APPLY ═══ */
-function reloadPreview(){preview.src='about:blank';setTimeout(()=>preview.src='index.html?ts='+Date.now(),60)}
 applyBtn.addEventListener('click',()=>{
   overrides.site=editMode?ta.value:bufferOf();
   localStorage.setItem(KEY,JSON.stringify(overrides));
   if(editMode)exitEdit();else render(overrides.site);
-  updateDirty();reloadPreview();
+  updateDirty();
   toast('⚡ index.html → your version is live');
 });
-$('#hideBtn').addEventListener('click',()=>{$('#previewPane').classList.toggle('hidden');$('#splitter').classList.toggle('hidden')});
-
-/* ═══ SPLITTER ═══ */
-const splitter=$('#splitter'),editorWrap=$('#editorWrap'),previewPane=$('#previewPane'),main=$('#main');
-let dragging=false;
-splitter.addEventListener('mousedown',()=>dragging=true);
-addEventListener('mousemove',e=>{
-  if(!dragging)return;
-  const r=main.getBoundingClientRect();
-  const pct=Math.min(75,Math.max(25,(e.clientX-r.left)/r.width*100));
-  editorWrap.style.flex=`0 0 ${pct}%`;previewPane.style.flex=`0 0 ${100-pct}%`;
-});
-addEventListener('mouseup',()=>dragging=false);
 
 /* ═══ MISC ═══ */
 scroll.addEventListener('click',e=>{
