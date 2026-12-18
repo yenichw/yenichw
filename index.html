@@ -498,7 +498,11 @@ addEventListener('scroll',()=>{
   if(scrollY+innerHeight>=document.documentElement.scrollHeight-24)tryFlip('next');
 },{passive:true});
 addEventListener('wheel',e=>{
-  if(scrollY<=2&&e.deltaY<0)tryFlip('prev');
+  const canScroll=document.documentElement.scrollHeight>innerHeight+4;
+  if(!canScroll){
+    // секция короче окна — скроллить нечего, колесо = flip
+    if(e.deltaY>0)tryFlip('next');else tryFlip('prev');
+  }else if(scrollY<=2&&e.deltaY<0)tryFlip('prev');
 },{passive:true});
 /* touch: «вверх» на тачах = свайп вниз пальцем (контент
    тянется вниз). Ловим touchmove, dy<-30 = резкий свайп. */
@@ -506,7 +510,10 @@ let ty=0;
 addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchmove',e=>{
   const y=e.touches[0].clientY,d=ty-y;ty=y;
-  if(scrollY<=2&&d<-30)tryFlip('prev');
+  const canScroll=document.documentElement.scrollHeight>innerHeight+4;
+  if(!canScroll){
+    if(d>30)tryFlip('next');else if(d<-30)tryFlip('prev');  // свайп вверх=next, вниз=prev
+  }else if(scrollY<=2&&d<-30)tryFlip('prev');
 },{passive:true});
 
 /* Инициализация: go() при загрузке страницы.
