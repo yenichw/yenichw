@@ -106,6 +106,15 @@ main{min-height:100vh;padding-top:80px}
 #content{transition:opacity .25s}
 #content.swap-in{animation:swapi .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes swapi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* turn-next/turn-prev — «перелистывание страницы» при
+   скролле: секция въезжает с поворотом rotateX, как лист
+   блокнота. transform-origin top — корешок «сверху». */
+#content{transform-origin:50% 0}
+#content.turn-next{animation:turnN .55s cubic-bezier(.2,.75,.25,1)}
+#content.turn-prev{animation:turnP .55s cubic-bezier(.2,.75,.25,1)}
+@keyframes turnN{from{opacity:0;transform:perspective(1400px) rotateX(-72deg)}to{opacity:1;transform:none}}
+@keyframes turnP{from{opacity:0;transform:perspective(1400px) rotateX(72deg)}to{opacity:1;transform:none}}
 /* ── FOOTER ───────────────────────────────────────────────
    Статичная полоса внизу. Ссылка "open editor →" ведёт
    на editor.html — второй файл проекта (IDE-редактор). */
@@ -401,17 +410,25 @@ const SECS=['hero','about','skills','projects','contact'];  // whitelist сек�
      4. active-класс на nav-ссылке — визуальный фидбек
      5. location.hash — URL отражает секцию (#about),
         чтобы ссылка была шарибельной и работал Back */
-function go(sec){
+let curSec='hero';   // текущая секция — нужна для направления flip
+function go(sec,dir){
   if(!SECS.includes(sec))sec='hero';  // неизвестная секция → hero
+  // dir: 'next' (лист вперёд, rotateX -72°) или 'prev' (назад, +72°).
+  // Не передали — выводим из позиции в SECS: индекс вырос → next.
+  if(!dir){const d=SECS.indexOf(sec)-SECS.indexOf(curSec);dir=d>=0?'next':'prev'}
   // innerHTML шаблона = вся разметка секции (у hero два корня:
   // <section> + <div id="statsMount"> — firstElementChild их терял).
   // htmx.swap в 1.x — внутренний API, поэтому меняем DOM напрямую;
   // htmx-работу (hx-on::click и т.д.) делает htmx.process ниже.
   content.innerHTML=document.getElementById('frag-'+sec).innerHTML;
   htmx.process(content);          // учим htmx про новый DOM (hx-on::click…)
-  content.classList.remove('swap-in');void content.offsetWidth;content.classList.add('swap-in');
+  content.classList.remove('swap-in','turn-next','turn-prev');
+  void content.offsetWidth;content.classList.add('turn-'+dir);  // reflow → анимация рестартует
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
-  location.hash=sec;
+  location.hash=sec;curSec=sec;
+  scrollTo(0,0);   // swap меняет DOM, но не скролл — иначе после
+                   // «долистал до низа → next» вьюпорт остаётся
+                   // на дне и триггер срабатывает бесконечно
   initBars();statsArmed=false;armStats();  // statsArmed сбрасываем: hero мог вернуться заново
 }
 
@@ -462,6 +479,35 @@ document.querySelectorAll('[data-sec]').forEach(a=>{
    или вставил #projects в адрес → грузим нужную секцию.
    location.hash.slice(1) убирает '#' из '#projects' → 'projects'. */
 addEventListener('hashchange',()=>go(location.hash.slice(1)||'hero'));
+
+/* ── SCROLL-FLIP: «перелистывание» скроллом ──────────────────
+   Секция = «страница». Два триггера:
+   · scroll: докрутили до низа документа (−24px до дна) → next
+   · wheel:  на самом верху крутанули колесо вверх → prev
+   flipLock — антидребезг: после срабатывания 600ms тишины,
+   иначе инерция скролла вызовет серию flip'ов подряд. */
+let flipLock=false;
+function tryFlip(dir){
+  if(flipLock)return;
+  const i=SECS.indexOf(curSec)+(dir==='next'?1:-1);
+  if(i<0||i>=SECS.length)return;          // hero+up / contact+down — границы
+  flipLock=true;setTimeout(()=>flipLock=false,600);
+  go(SECS[i],dir);
+}
+addEventListener('scroll',()=>{
+  if(scrollY+innerHeight>=document.documentElement.scrollHeight-24)tryFlip('next');
+},{passive:true});
+addEventListener('wheel',e=>{
+  if(scrollY<=2&&e.deltaY<0)tryFlip('prev');
+},{passive:true});
+/* touch: «вверх» на тачах = свайп вниз пальцем (контент
+   тянется вниз). Ловим touchmove, dy<-30 = резкий свайп. */
+let ty=0;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{
+  const y=e.touches[0].clientY,d=ty-y;ty=y;
+  if(scrollY<=2&&d<-30)tryFlip('prev');
+},{passive:true});
 
 /* Инициализация: go() при загрузке страницы.
    Это точный эквивалент hx-trigger="load" из fragments-версии —
