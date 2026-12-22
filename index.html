@@ -92,10 +92,10 @@ header{
 nav{display:flex;gap:1.4rem}
 nav a{
   font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);
-  position:relative;padding:.3rem 0;transition:color .3s;
+  position:relative;padding:.3rem 0;transition:color .3s,letter-spacing .35s;
 }
 nav a::after{content:'';position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--acc);transition:width .35s}
-nav a:hover{color:var(--ink)}
+nav a:hover{color:var(--ink);letter-spacing:.3em}
 nav a:hover::after{width:100%}
 nav a.active{color:var(--acc)}
 @media(max-width:640px){nav{gap:.8rem}nav a{font-size:.6rem}}
@@ -147,12 +147,216 @@ footer{
   opacity:0;transition:.35s;pointer-events:none;
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── TEXT REVEAL («сборка» заголовков) ─────────────────────
+   splitChars() в app-скрипте оборачивает КАЖДЫЙ СИМВОЛ
+   заголовка в <span class="w">. Стартовая позиция каждого
+   символа — случайная: JS инлайнит CSS-переменные
+   --tx/--ty/--rr (вылет по X, падение по Y, кручение).
+   Класс .go (вешает IntersectionObserver при появлении
+   во viewport) запускает wup → символы слетаются в слово.
+   Это НЕ cursor-follow: триггер — viewport, работает
+   на тачах и без мыши. */
+.w{display:inline-block;opacity:0;
+  transform:translate(var(--tx,0px),var(--ty,.6em)) rotate(var(--rr,3deg)) scale(var(--sc,1))}
+/* cubic-bezier с y>1 (.2,1.2,.3,1) = OVERSHOOT: символы
+   пролетают мимо цели и «отскакивают» — резче и живее,
+   чем гладкий ease-out. Это и есть «импакт». */
+.w.go{animation:wup .9s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes wup{to{opacity:1;transform:none}}
+
+/* ── CARET: мигающий курсор в hero-заголовке ───────────────
+   «Терминальный» блок-курсор после «ВАША РЕКЛАМА».
+   animation-delay .9s — начинает мигать, когда досборка
+   символов уже почти закончилась. */
+.caret{display:inline-block;width:.07em;height:.72em;background:var(--acc);
+  margin-left:.08em;vertical-align:-.05em;
+  animation:blink 1.1s steps(1) infinite .9s}
+@keyframes blink{50%{opacity:0}}
+
+/* ── MARQUEE: бесконечная бегущая строка ───────────────────
+   .marquee-in содержит ДВЕ одинаковые копии контента;
+   animation mq сдвигает на -50% собственной ширины —
+   копия №2 встаёт на место №1, цикл бесшовный.
+   -webkit-text-stroke вместо заливки — контурный текст,
+   в стиле остальных заголовков. */
+.marquee{overflow:hidden;white-space:nowrap;margin-top:4rem;user-select:none;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.9rem 0}
+.marquee-in{display:inline-block;animation:mq 22s linear infinite}
+.marquee-in span{font-family:'Unbounded';font-weight:700;
+  font-size:clamp(1rem,2.4vw,1.5rem);letter-spacing:.08em;
+  color:transparent;-webkit-text-stroke:1px var(--mut);padding-right:2.5rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ── JITTER: тряска заголовка во время глитча ─────────────
+   Класс .jit вешает scramble() на время «кракозябр».
+   steps(2) + infinite = дёрганый, «сломаный» motion —
+   не плавный, а ступенчатый, как у битого сигнала. */
+.jit{animation:jit .16s steps(2) infinite}
+@keyframes jit{50%{transform:translateX(8px) skewX(4deg)}}
+
+/* ── SCROLL REVEAL (.rv) ──────────────────────────────────
+   Обычные блоки (p, карточки, skill-строки, stats) получают
+   класс .rv → opacity:0 + translateY. Когда блок входит
+   во viewport, observer вешает .on → transition «проявляет»
+   его. Это замена анимациям «при загрузке»: секции могут
+   быть длиннее экрана, и блоки внизу должны анимироваться
+   при досролле, а не все разом при swap. */
+.rv{opacity:0;transform:translateY(28px) scale(.985);
+  transition:opacity .8s ease,transform .8s cubic-bezier(.16,.84,.3,1)}
+.rv.on{opacity:1;transform:none}
+
+/* ── PT: частицы-глифы при глитче ──────────────────────────
+   burst() в scramble() разбрасывает 12 случайных символов
+   по заголовку: каждый — absolute-спан .pt с CSS-переменными
+   --px/--py/--pr (куда лететь/крутиться). animationend →
+   remove, мусор не копится. z-index выше текста. */
+.pt{position:absolute;z-index:5;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;font-weight:700;
+  color:var(--acc);opacity:1;
+  animation:ptf .9s cubic-bezier(.16,.84,.3,1) forwards}
+@keyframes ptf{to{transform:translate(var(--px),var(--py)) rotate(var(--pr));opacity:0}}
+
+/* ── ХОВЕРЫ ───────────────────────────────────────────────
+   Карточки проектов: подсветка цветным glow при наведении
+   (box-shadow не задан inline → CSS:hover срабатывает).
+   transform карточкам задаёт JS-tilt, поэтому здесь только
+   тень — иначе CSS transform конфликтовал бы с tilt'ом. */
+article{transition:box-shadow .5s}
+article:hover{box-shadow:0 24px 70px -24px var(--acc-glow)}
+/* SHINE-SWEEP: блик, пробегающий карточку при ховере.
+   ::after — градиентная «полоса», изначально за левым
+   краем (translateX(-120%)); на hover проезжает вправо.
+   Работает, т.к. у article inline есть position:relative
+   и overflow:hidden — блик обрезается по скруглению. */
+article::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.09) 50%,transparent 58%);
+  transform:translateX(-120%);transition:transform .9s cubic-bezier(.16,.84,.3,1)}
+article:hover::after{transform:translateX(120%)}
+/* skill-строки: при ховере «уезжают» вправо и слегка
+   подсвечиваются. .skill — класс из разметки фрагмента,
+   transition здесь, т.к. inline-стили его не несут. */
+.skill{transition:transform .45s ease,background .45s}
+.skill:hover{transform:translateX(10px);background:rgba(233,237,242,.03)}
+
+/* ── ORBS: плавающие цветные пятна в hero ─────────────────
+   Размытые radial-пятна (filter:blur), дрейфуют по
+   keyframes orbF. --hue крутится глобально → пятна сами
+   переливаются по спектру. pointer-events:none — не
+   перехватывают клики. Первый ребёнок <section> →
+   рисуется ПОД текстом. */
+.orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;opacity:.3;animation:orbF 14s ease-in-out infinite}
+@keyframes orbF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vw,-4vh) scale(1.15)}66%{transform:translate(-4vw,5vh) scale(.9)}}
+
+/* ── REDUCED MOTION ───────────────────────────────────────
+   Уважение к prefers-reduced-motion: глушим ВСЕ новые
+   анимации — слова сразу видимы, блоки без перехода,
+   орбы статичны. (Ранее был только html{animation:none}
+   для hueSpin — теперь покрываем и JS-анимации тоже.) */
+@media(prefers-reduced-motion:reduce){
+  .w,.w.go{animation:none;opacity:1;transform:none}
+  .rv{transition:none;opacity:1;transform:none}
+  .orb{animation:none}
+  .caret{animation:none}
+  .marquee-in{animation:none}
+  .jit{animation:none}
+  #flash{animation:none}
+  #bgword span{animation:none}
+  .nteaser .arr{animation:none}
+  #ptc{display:none}
+}
+/* ── FLASH: вспышка акцентом при смене секции ──────────────
+   #flash — полноэкранный div, opacity 0. go() перезапускает
+   анимацию fl (reflow-трюк) → короткая «вспышка» цвета
+   --acc в момент перелистывания. z-index 5000: поверх
+   контента, под grain(9998)/cursor — grain ляжет сверху
+   и сохранит плёночность. pointer-events:none. */
+#flash{position:fixed;inset:0;z-index:5000;pointer-events:none;
+  background:var(--acc);opacity:0;animation:fl .55s ease-out}
+@keyframes fl{0%{opacity:.16}100%{opacity:0}}
+
+/* ── BG WORD: гигантский watermark текущей секции ──────────
+   Fixed-слой позади всего контента (z-index:0; #content
+   поднят z-index:1 — см. ниже). Огромное контурное слово
+   (название секции латиницей) прижато к правому краю —
+   глубина и «масштаб» страницы. span меняет текст в go(),
+   анимация bgIn проигрывается заново reflow-трюком,
+   bgPulse — медленное дыхание прозрачности. */
+#bgword{position:fixed;inset:0;z-index:0;pointer-events:none;
+  display:flex;align-items:center;justify-content:flex-end;
+  padding-right:2vw;overflow:hidden}
+#bgword span{font-family:'Unbounded';font-weight:800;
+  font-size:clamp(7rem,20vw,19rem);line-height:1;letter-spacing:-.03em;
+  color:transparent;-webkit-text-stroke:1px rgba(233,237,245,.08);
+  white-space:nowrap;
+  animation:bgIn .9s cubic-bezier(.16,.84,.3,1),bgPulse 8s ease-in-out 1s infinite}
+@keyframes bgIn{from{opacity:0;transform:translateX(6vw)}to{opacity:1;transform:none}}
+@keyframes bgPulse{50%{opacity:.55}}
+/* Поднимаем контент над watermark: position:relative
+   делает #content containing block'ом для absolute,
+   z-index:1 — выше #bgword(z0), но ниже header(100). */
+#content{position:relative;z-index:1}
+
+/* ── NTEASER: «листай дальше» — приманка в конце секции ───
+   JS дописывает .nteaser в #content после каждой секции
+   (кроме последней). Три строки: подпись, имя СЛЕДУЮЩЕЙ
+   секции контурным крупным шрифтом, прыгающая стрелка.
+   Клик → go(next). Это главный «хук долистать до конца». */
+.nteaser{margin:7rem auto 1rem;display:flex;flex-direction:column;
+  align-items:center;gap:.7rem;cursor:pointer;user-select:none;color:var(--mut)}
+.nteaser small{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase}
+.nteaser b{font-family:'Unbounded';font-weight:700;
+  font-size:clamp(1.4rem,4vw,2.6rem);letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1px var(--mut);transition:color .4s,-webkit-text-stroke-color .4s}
+.nteaser .arr{font-size:1.7rem;color:var(--acc);animation:bob 1.6s ease-in-out infinite}
+.nteaser:hover b{color:var(--acc);-webkit-text-stroke-color:var(--acc)}
+@keyframes bob{50%{transform:translateY(9px)}}
+
+/* ── SECIND: счётчик секций «01 / 05 — NAME» ───────────────
+   Fixed-индикатор в левом нижнем углу. Обновляется в go().
+   Даёт ощущение «уровня» и прогресса к финалу. */
+#secInd{position:fixed;left:22px;bottom:20px;z-index:200;
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  letter-spacing:.25em;text-transform:uppercase;color:var(--mut);
+  pointer-events:none}
+#secInd b{color:var(--acc);font-weight:700}
+
+/* ── PARTICLE HEADLINE (hero) ──────────────────────────────
+   #ptc — canvas, покрывающий hero-секцию. Частицы образуют
+   текст заголовка и разлетаются от мыши (см. initParticles
+   в app-скрипте). z-index:1 — поверх орбов, но ПОД текстом:
+   правило ниже поднимает всех детей секции (кроме .orb/#ptc)
+   на z-index:2. pointer-events:none — canvas не ловит
+   клики, мышь читаем через window-листенер.
+   section.ptc-on h1{opacity:0} — когда canvas активен,
+   DOM-заголовок прячем (место в layout остаётся — частицы
+   встают ровно на его место). Без JS/reduced-motion
+   класс не ставится → h1 виден как раньше. */
+#ptc{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#content section.ptc-on>*:not(.orb):not(#ptc){position:relative;z-index:2}
+section.ptc-on h1{opacity:0}
+/* ── PROGRESS BAR ─────────────────────────────────────────
+   Тонкая градиентная полоса в самом верху окна =
+   прогресс скролла документа. transform:scaleX от 0→1,
+   JS обновляет в scroll-листенере (дешевле width —
+   scaleX не триггерит layout). z-index 150: поверх
+   header(100), но под editBtn(200). */
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:150;
+  pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+  box-shadow:0 0 12px var(--acc-glow)}
 </style>
 </head>
 <body>
 
 <div id="cdot"></div><div id="cring"></div><div id="grain"></div>
-<div id="toast"></div>
+<div id="prog"></div><div id="flash"></div><div id="toast"></div>
+<!-- ФОНОВЫЕ СЛОИ (все fixed, pointer-events:none):
+     #bgword — гигантский контурный watermark текущей
+     секции (z0, под #content). #secInd — счётчик секций.
+     Тексты обоих обновляет go() при каждой навигации. -->
+<div id="bgword"><span></span></div>
+<div id="secInd"><b id="secNum">01</b> / 05 — <span id="secName">HOME</span></div>
 
 <!-- ══════════ HEADER ══════════
      В fragments-версии тут были hx-get/hx-target/hx-swap.
@@ -200,10 +404,20 @@ footer{
      целиком, а не firstElementChild. -->
 <template id="frag-hero">
 <section style="padding:14vh 0 10vh;position:relative">
+  <!-- Два .orb — «живой фон» лендинга. Лежат первыми в DOM,
+       поэтому текст секции рисуется поверх них. Размеры/
+       позиция — inline, цвет и анимация — из CSS (.orb). -->
+  <div class="orb" style="width:45vw;height:45vw;top:-10%;left:-12%;background:hsl(var(--hue) 90% 55%)"></div>
+  <div class="orb" style="width:35vw;height:35vw;bottom:-15%;right:-8%;background:hsl(calc(var(--hue) + 140) 85% 55%);animation-delay:-7s"></div>
+  <!-- #ptc — canvas частиц заголовка. Пустой: всё рисует
+       initParticles() в app-скрипте (см. «PARTICLE HEADLINE»).
+       Если JS выключен/нет мыши — останется пустым и h1
+       будет виден (класс ptc-on тогда не ставится). -->
+  <canvas id="ptc"></canvas>
   <h1 style="font-family:'Unbounded';font-weight:800;font-size:clamp(3rem,11vw,9rem);line-height:.92;letter-spacing:-.04em">
     ЗДЕСЬ<br>
     <span style="color:transparent;-webkit-text-stroke:1.5px var(--ink)">МОГЛА БЫТЬ</span><br>
-   <span style="color:var(--acc)">ВАША РЕКЛАМА</span>
+   <span style="color:var(--acc)">ВАША РЕКЛАМА</span><span class="caret"></span>
   </h1>
   <p style="max-width:480px;color:var(--mut);line-height:1.8;margin-top:2.5rem;font-size:.95rem">
     Привет.Я не знаю что вы тут делаете,но если вы что то тут делаете,то вы знаете зачем вы здесь.
@@ -216,12 +430,12 @@ footer{
          не загрузился или не обработал узел, кнопка мертва.
          onclick работает всегда: go() — функция роутера,
          ей не нужен htmx вообще. -->
-    <button onclick="go('projects')"
-      style="border:1px solid var(--acc);color:var(--acc);padding:1rem 2rem;border-radius:99px;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s"
-      onmouseover="this.style.background='var(--acc)';this.style.color='#0a0e1a'"
-      onmouseout="this.style.background='';this.style.color='var(--acc)'">
-      чекнуть награбленое →
   </div>
+  <!-- MARQUEE: бесшовная бегущая строка. Внутри ДВЕ копии
+       одного текста — CSS-анимация mq сдвигает иннер на
+       -50% его ширины, вторая копия встаёт на место первой.
+       Контурный (-webkit-text-stroke) текст в стиле сайта. -->
+  <div class="marquee"><div class="marquee-in"><span>ЗАБИРАЙ КОД ▸ РЕДАКТИРУЙ ▸ ВОРУЙ ДИЗАЙН ▸ </span><span>ЗАБИРАЙ КОД ▸ РЕДАКТИРУЙ ▸ ВОРУЙ ДИЗАЙН ▸ </span></div></div>
 </section>
 <!-- stats монтируется IntersectionObserver'ом — см. app-скрипт.
      В fragments-версии это был hx-trigger="revealed" + hx-get. -->
@@ -238,7 +452,11 @@ footer{
 <div style="display:flex;gap:3rem;flex-wrap:wrap;width:100%">
   <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem);color:var(--acc)">∞</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">чашек лвивського риздвяного</div></div>
   <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">0</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">задеплоеного</div></div>
-  <div><div style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">1%</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">адекватного кода,о котором невозможно молчать.*</div></div>
+  <!-- data-count/data-suffix — маркеры для countUp() в
+       app-скрипте: при появлении блока цифра «накручивается»
+       от 0 до значения. У «∞» и «0» счётчика нет — там
+       анимировать нечего. -->
+  <div><div data-count="1" data-suffix="%" style="font-family:'Unbounded';font-weight:800;font-size:clamp(2rem,5vw,3.5rem)">0%</div><div style="font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-top:.4rem">адекватного кода,о котором невозможно молчать.*</div></div>
   <div style="align-self:center;font-size:.6rem;color:var(--mut);letter-spacing:.1em;max-width:200px">*это правда,я проверил.</div>
 </div>
 </template>
@@ -396,6 +614,10 @@ footer{
 const content=document.getElementById('content');   // ← единственный #content на странице: target для всех swap'ов
 const tpl=id=>document.getElementById('frag-'+id).content; // хелпер: template.content = DocumentFragment
 const SECS=['hero','about','skills','projects','contact'];  // whitelist секций — защита от go('evil')
+/* LABELS: имена секций для watermark (#bgword) и счётчика
+   (#secInd). Ключ = id шаблона, значение = слово-фон и
+   подпись в индикаторе. Меняешь порядок SECS — правь и это. */
+const LABELS={hero:'HOME',about:'MANIFESTO',skills:'STACK',projects:'WORKS',contact:'CONTACT'};
 
 /* go(sec) — главный роутер.
    sec = 'hero'|'about'|'skills'|'projects'|'contact'.
@@ -420,14 +642,47 @@ function go(sec,dir){
   // htmx-работу (hx-on::click и т.д.) делает htmx.process ниже.
   content.innerHTML=document.getElementById('frag-'+sec).innerHTML;
   htmx.process(content);          // учим htmx про новый DOM (hx-on::click…)
+  revealAll();                    // «оживляем» анимации: слова, блоки, tilt
   content.classList.remove('swap-in','turn-next','turn-prev');
   void content.offsetWidth;content.classList.add('turn-'+dir);  // reflow → анимация рестартует
+  /* FLASH: перезапускаем анимацию fl на #flash — короткая
+     акцентная вспышка в момент перелистывания секции.
+     Тот же reflow-трюк: animation:none → reflow → '' */
+  const fl=document.getElementById('flash');
+  fl.style.animation='none';void fl.offsetWidth;fl.style.animation='';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
   location.hash=sec;curSec=sec;
   scrollTo(0,0);   // swap меняет DOM, но не скролл — иначе после
                    // «долистал до низа → next» вьюпорт остаётся
                    // на дне и триггер срабатывает бесконечно
   initBars();statsArmed=false;armStats();  // statsArmed сбрасываем: hero мог вернуться заново
+  updateChrome(sec);  // watermark + счётчик + тизер «дальше»
+}
+
+/* updateChrome(sec) — «хром» вокруг контента, обновляется
+   при каждом go():
+   · #bgword — гигантское контурное слово-фон. Текст меняем
+     и перезапускаем bgIn-анимацию reflow-трюком.
+   · #secInd — счётчик «0X / 05 — NAME»: номер padStart'ом,
+     имя из LABELS. Ощущение прогресса к финалу.
+   · .nteaser — кликабельный тизер следующей секции в конце
+     #content (не добавляем на последней — contact финал).
+     Удаляем старый перед созданием: content.innerHTML при
+     следующем swap сотрёт его сам, но страховка не мешает. */
+function updateChrome(sec){
+  const bw=document.querySelector('#bgword span');
+  bw.textContent=LABELS[sec]||'';
+  bw.style.animation='none';void bw.offsetWidth;bw.style.animation='';
+  const i=SECS.indexOf(sec)+1;
+  document.getElementById('secNum').textContent=String(i).padStart(2,'0');
+  document.getElementById('secName').textContent=LABELS[sec]||'';
+  const old=document.querySelector('.nteaser');if(old)old.remove();
+  if(i<SECS.length){
+    const t=document.createElement('div');t.className='nteaser';
+    t.innerHTML=`<small>листай дальше</small><b>${LABELS[SECS[i]]}</b><span class="arr">↓</span>`;
+    t.addEventListener('click',()=>go(SECS[i],'next'));
+    content.appendChild(t);
+  }
 }
 
 /* initBars() — анимация skill-баров.
@@ -441,6 +696,16 @@ function initBars(){
   document.querySelectorAll('#skills .skill').forEach((s,i)=>{
     const bar=s.querySelector('i'),p=s.dataset.p;
     setTimeout(()=>{bar.style.transform=`scaleX(${p/100})`},i*120);
+    /* Процент справа («50%») тоже накручиваем: children[2] —
+       третий элемент grid'а .skill (01 / имя / % / бар).
+       Парсим «50%» → countUp(50,'%'). Задержка i*120+400 —
+       счётчик стартует, когда бар уже заметно вырос. */
+    const pct=s.children[2],mm=pct&&/^(\d+)(%?)$/.exec(pct.textContent.trim());
+    /* Сначала обнуляем («50%»→«0%»), иначе был бы виден
+       скачок: статика показала бы финал, а countUp начал
+       бы с нуля с задержкой. Затем countUp накручивает. */
+    if(mm){pct.textContent='0'+mm[2];
+      setTimeout(()=>countUp(pct,+mm[1],mm[2],1000),i*120+400);}
   });
 }
 
@@ -462,9 +727,446 @@ function armStats(){
       // вставляем frag-stats и сразу отключаем наблюдатель
       m.innerHTML=document.getElementById('frag-stats').content.firstElementChild.outerHTML;
       o.disconnect();
+      /* Контент stats вставлен статикой — «оживляем» вручную:
+         reflow-трюк (.rv → offsetWidth → .on) запускает
+         transition появления, затем countUp() накручивает
+         цифры [data-count]. setTimeout — даём .rv начаться. */
+      const st=m.firstElementChild;
+      if(st){st.classList.add('rv');void st.offsetWidth;st.classList.add('on');
+        setTimeout(()=>m.querySelectorAll('[data-count]').forEach(el=>countUp(el,+el.dataset.count,el.dataset.suffix||'')),350);}
     }
   },{threshold:.3}).observe(m);
 }
+
+/* ══════════ АНИМАЦИИ КОНТЕНТА ══════════
+   Всё ниже вызывается из go() → revealAll() после каждого
+   swap. Принцип: DOM свежий (innerHTML), значит все
+   слушатели/observer'ы вешаем заново — старые узлы
+   выброшены вместе с прошлой секцией.
+
+   · splitChars — текст → <span class="w"> по СИМВОЛАМ
+                  со случайными векторами полёта (--tx/--ty/--rr)
+   · playWords  — каскадная сборка .w.go по animation-delay
+   · scramble   — «декодирование» заголовка глифами:
+                  фазы текст→кракозябры→текст, RGB-split
+                  тень + jitter. Триггеры: hover, авто
+                  после сборки, периодически каждые 6.5s
+   · burst      — 12 частиц-глифов разлетаются при
+                  «событийном» scramble (fx=true)
+   · fixGradText— чинит background-clip:text после сплита
+                  символов (иначе буквы пропадают)
+   · countUp    — number-counter (stats + проценты скиллов)
+   · magnet     — магнитные кнопки (тяга к курсору)
+   · tiltCard   — 3D-наклон карточек за курсором
+   · rvObs      — IntersectionObserver: анимации запускаются
+                  при появлении во viewport, а не все сразу
+                  при swap — длинные секции иначе «проиграли»
+                  бы анимацию до досролла.                    */
+
+/* splitChars(el): разбивает ТЕКСТОВЫЕ узлы el на СИМВОЛЫ.
+   TreeWalker собирает все текстовые ноды (включая внутри
+   вложенных <span> — там наследуются color/-webkit-text-stroke,
+   поэтому «обводные» заголовки остаются обводными).
+   Каждый не-пробельный символ → <span class="w"> со
+   случайными CSS-переменными --tx/--ty/--rr: символы
+   слетаются в слово с разных направлений и углов —
+   эффект «разлетающейся типографики», а не ровного fade.
+   Пробелы остаются текстовыми нодами — переносы строк
+   и пробелы между словами сохраняются. <br> не трогаем. */
+function splitChars(el){
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];let n;
+  while(n=walker.nextNode())nodes.push(n);
+  nodes.forEach(t=>{
+    const frag=document.createDocumentFragment();
+    t.textContent.split(/(\s+)/).forEach(part=>{
+      if(!part)return;
+      if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(' '));return}
+      [...part].forEach(ch=>{
+        const s=document.createElement('span');s.className='w';s.textContent=ch;
+        s.style.setProperty('--tx',((Math.random()-.5)*120).toFixed(0)+'px'); // горизонтальный разброс ±60px
+        s.style.setProperty('--ty',(50+Math.random()*100).toFixed(0)+'px');   // падение до 150px сверху
+        s.style.setProperty('--rr',((Math.random()-.5)*90).toFixed(0)+'deg'); // кручение ±45°
+        s.style.setProperty('--sc',(.4+Math.random()*.8).toFixed(2));          // въезд из масштаба .4–1.2
+        frag.appendChild(s);
+      });
+    });
+    t.parentNode.replaceChild(frag,t);
+  });
+  fixGradText(el);  // градиентные спаны чиним после обёртки
+}
+
+/* fixGradText(el): ЧИНИМ градиентный текст после splitChars.
+   Проблема: -webkit-background-clip:text на родителе
+   «вырезает» фон по тексту ЭТОГО элемента. Когда текст
+   уезжает во вложенные .w-спаны, Firefox (и часть
+   Chromium-кейсов) не считает его «своим» → буквы
+   transparent и невидимы. Так пропадало «САЙТ?» в contact.
+   Решение: переносим background-image на каждый .w и
+   выставляем background-position = -offsetLeft символа,
+   background-size = размер родителя → градиент остаётся
+   НЕПРЕРЫВНЫМ поперёк всей строки, как было до сплита. */
+function fixGradText(el){
+  el.querySelectorAll('*').forEach(gp=>{
+    const cs=getComputedStyle(gp);
+    if(cs.backgroundClip!=='text'&&cs.webkitBackgroundClip!=='text')return;
+    if(!cs.backgroundImage||cs.backgroundImage==='none')return;
+    const W=gp.offsetWidth,H=gp.offsetHeight;
+    if(!W||!H)return;   // скрыт/не в layout — пропускаем
+    gp.querySelectorAll('.w').forEach(k=>{
+      k.style.backgroundImage=cs.backgroundImage;
+      k.style.backgroundSize=`${W}px ${H}px`;
+      k.style.backgroundPosition=`${-(k.offsetLeft-gp.offsetLeft)}px 0`;
+      k.style.backgroundRepeat='no-repeat';
+      k.style.webkitBackgroundClip='text';k.style.backgroundClip='text';
+      k.style.color='transparent';
+    });
+  });
+}
+
+/* playWords(h): запускает каскадную сборку заголовка.
+   Класс .go включает CSS-анимацию wup; animation-delay
+   инлайним с шагом 22ms — посимвольная «печать» слева
+   направо. Вызывается observer'ом при входе во viewport. */
+function playWords(h){
+  let i=0;
+  h.querySelectorAll('.w').forEach(w=>{
+    w.style.animationDelay=(i++*22)+'ms';
+    w.classList.add('go');
+  });
+  /* Авто-глитч: как только каскад сборки доиграл
+     (последний символ: i*22ms delay + .9s wup), запускаем
+     scramble — текст на миг «ломается» в кракозябры и
+     собирается обратно. Это и есть фирменный приём сайта. */
+  setTimeout(()=>scramble(h,true),i*22+950);  // fx: +частицы-глифы
+}
+
+/* scramble(el): «глитч-декодирование» заголовка — три фазы:
+   1. HOLD   ~140ms — текст виден как есть («было»)
+   2. GLITCH ~430ms — ВСЕ символы .w заменяются случайными
+      глипами + хроматическая тень (textShadow: два
+      цветных смещения — классический RGB-split глитч)
+      + класс .jit трясёт весь заголовок
+   3. RESOLVE — символы фиксируются слева направо
+      (шаг 24ms), «разглючиваясь» в оригинал
+   dataset.scr — защита от наложения анимаций; isConnected —
+   узел мог умереть после swap секции. reduced-motion →
+   мгновенный выход (текст и так виден). */
+const GLYPHS='!<>-_/[]{}=+*^?#@%&$';
+/* burst(el): 18 частиц-глифов разлетаются из заголовка.
+   Каждая .pt — absolute-спан со случайной позицией
+   (left/top %) и вектором полёта (--px/--py/--pr).
+   position:relative на заголовке ставим один раз —
+   иначе absolute-частицы уедут к body. animationend →
+   remove: частицы живут .9s и самоудаляются. */
+function burst(el){
+  if(getComputedStyle(el).position==='static')el.style.position='relative';
+  for(let i=0;i<18;i++){
+    const p=document.createElement('span');p.className='pt';
+    p.textContent=GLYPHS[(Math.random()*GLYPHS.length)|0];
+    p.style.left=(Math.random()*100)+'%';
+    p.style.top=(Math.random()*100)+'%';
+    p.style.fontSize=(10+Math.random()*20)+'px';
+    p.style.setProperty('--px',((Math.random()-.5)*260).toFixed(0)+'px');
+    p.style.setProperty('--py',(-30-Math.random()*100).toFixed(0)+'px');
+    p.style.setProperty('--pr',((Math.random()-.5)*360).toFixed(0)+'deg');
+    p.addEventListener('animationend',()=>p.remove());
+    el.appendChild(p);
+  }
+}
+function scramble(el,fx){
+  if(el.dataset.scr||!el.isConnected||
+     matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el.dataset.scr='1';el.classList.add('jit');
+  if(fx)burst(el);   // fx=true только для «событийных»
+                     // скрэмблов (hover/авто) — периодический
+                     //interval-глитч идёт без частиц, чтобы
+                     //не спамить экран каждые 6.5 секунд
+  const spans=[...el.querySelectorAll('.w')];
+  if(!spans.length){el.classList.remove('jit');delete el.dataset.scr;return}
+  const orig=spans.map(s=>s.textContent),t0=performance.now();
+  const HOLD=140,GLITCH=430,STEP=24,TAIL=200;
+  const total=HOLD+GLITCH+spans.length*STEP+TAIL;
+  const SHADOW='2px 0 var(--acc2),-2px 0 var(--acc)';  // RGB-split
+  (function f(t){
+    const p=t-t0,rp=p-HOLD-GLITCH;
+    spans.forEach((s,i)=>{
+      const broken=(p>HOLD&&p<HOLD+GLITCH)||(rp>=0&&rp<i*STEP+TAIL);
+      s.textContent=broken?GLYPHS[(Math.random()*GLYPHS.length)|0]:orig[i];
+      s.style.textShadow=broken?SHADOW:'';
+    });
+    if(p<total)requestAnimationFrame(f);
+    else{
+      spans.forEach((s,i)=>{s.textContent=orig[i];s.style.textShadow=''});
+      el.classList.remove('jit');delete el.dataset.scr;
+    }
+  })(t0);
+}
+
+/* countUp(el,target,suf,dur): number-counter.
+   Текст идёт 0→target за dur ms, easing cubic-out
+   (1-(1-p)^3 — «разгон и торможение»).
+   requestAnimationFrame даёт плавность без setInterval.
+   Используется и для stats [data-count], и для процентов
+   в skill-барах (initBars парсит «50%» → target=50,suf='%'). */
+function countUp(el,target,suf,dur){
+  dur=dur||1200;const t0=performance.now();
+  (function f(t){
+    const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e)+suf;
+    if(p<1)requestAnimationFrame(f);
+  })(t0);
+}
+
+/* magnet(el): «магнитная» кнопка — элемент плавно тянется
+   к курсору (25% от смещения) и отпружинивает назад.
+   transition на transform даёт эффект lag/spring.
+   Вешается на кнопки/ссылки секций, nav и editBtn. */
+function magnet(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el.style.transition=el.style.transition?el.style.transition+',transform .25s ease-out':'transform .25s ease-out';
+  el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect();
+    el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.25}px)`;
+  });
+  el.addEventListener('pointerleave',()=>{el.style.transform=''});
+}
+
+/* tiltCard(el): 3D-tilt карточки проекта за курсором.
+   pointermove → rotateX/rotateY от позиции мыши внутри
+   карточки (±8°), pointerleave → сброс. translateY(-6px)
+   добавляет «приподнятость». pointer-events не нужны —
+   карточки не кликабельны. На touch pointermove не стреляет
+   → безопасно для мобилы. */
+function tiltCard(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`perspective(800px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateY(-6px)`;
+  });
+  el.addEventListener('pointerleave',()=>{el.style.transform=''});
+}
+
+/* revealAll(): «точка сборки» анимаций после swap.
+   Порядок:
+   1. splitChars для всех заголовков (символы скрыты до .go)
+   2. Один IntersectionObserver на всё: заголовок → playWords,
+      блоки (p/article/.skill/#statsMount) → класс .rv+.on.
+      threshold .15 — срабатывает, когда 15% элемента видно.
+   3. tiltCard для карточек + shine-sweep (:hover ::after в CSS)
+   4. scramble на h1/h2 — «декодирование» при наведении
+   5. magnet на кнопки/ссылки секций — пружинное следование
+   observer создаём один раз и переиспользуем; disconnect()
+   в начале чистит наблюдения за DOM прошлой секции. */
+let rvObs=null;
+function revealAll(){
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  content.querySelectorAll('h1,h2,h3').forEach(splitChars);
+  if(!rvObs)rvObs=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    if(e.target.matches('h1,h2,h3'))playWords(e.target);
+    else e.target.classList.add('on');
+    rvObs.unobserve(e.target);
+  }),{threshold:.15});
+  rvObs.disconnect();  // старые узлы мертвы — снимаем все наблюдения
+  content.querySelectorAll('p,article,.skill,#statsMount,h1,h2,h3').forEach(el=>{
+    if(!el.matches('h1,h2,h3'))el.classList.add('rv');
+    rvObs.observe(el);
+  });
+  content.querySelectorAll('article').forEach(tiltCard);
+  content.querySelectorAll('a,button').forEach(magnet);
+  if(!reduced)content.querySelectorAll('h1,h2').forEach(h=>
+    h.addEventListener('pointerenter',()=>scramble(h,true)));
+  initParticles();  // canvas-частицы вместо h1 в hero
+}
+
+/* ══════════ PARTICLE HEADLINE (hero) ══════════
+   «Сайт собирается курсором». Canvas #ptc покрывает hero:
+   текст заголовка рендерится в offscreen-канву → сэмплируем
+   непрозрачные пиксели → каждая точка = частица, которая
+   пружинкой (spring+damping) летит к своей цели. Мышь
+   отталкивает частицы в радиусе 130px — они разлетаются
+   и стягиваются обратно, текст «дышит».
+
+   · LINES — те же 3 строки, что в DOM h1 (выравнивание
+     по padding секции, line-height .92 — как в h1)
+   · step адаптивный: если точек >8000 — сетка редеет,
+     иначе на слабом железе будет лагать
+   · КАСКАД: у каждой частицы своя задержка dl 0–800ms —
+     слёт идёт волной, первый экран цепляет сильнее
+   · цвета: 36 оттенков, индекс каждой частицы + глобальная
+     ротация по t*6 — перелив со скоростью --hue (22.5°/с)
+   · перф: один rAF-цикл, рисуем ТОЛЬКО когда секция во
+     viewport (vis из IntersectionObserver)
+   · ptcCleanup: при уходе с hero DOM умирает, поэтому
+     отменяем rAF/слушатели — иначе canvas утечёт
+   · document.fonts.ready → buildTargets() заново: метрики
+     Unbounded могут быть не готовы на момент swap'а
+*/
+let ptcCleanup=null;
+function initParticles(){
+  if(ptcCleanup){ptcCleanup();ptcCleanup=null}   // hero мог уйти
+  const cv=document.getElementById('ptc');if(!cv)return;
+  if(!matchMedia('(pointer:fine)').matches||
+     matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const sec=cv.closest('section');if(!sec)return;
+  /* ptc-on (прячет DOM h1) ставим НЕ сразу, а только когда
+     buildTargets() реально набрал частиц — иначе при любом
+     сбое (шрифт не прогрузился, getImageData упал, pts=0)
+     пользователь видел бы ПУСТОЕ место вместо заголовка.
+     Класс снимается в size()/catch — h1 возвращается. */
+  try{
+  const ctx=cv.getContext('2d'),off=document.createElement('canvas'),octx=off.getContext('2d');
+  const LINES=['ЗДЕСЬ','МОГЛА БЫТЬ','ВАША РЕКЛАМА'];
+  let W=0,H=0,pts=[],raf=0,vis=false,mx=-9999,my=-9999,born=0;
+
+  /* buildTargets(): offscreen-рендер текста → массив целей.
+     Шрифт подбираем под реальный размер h1: 11vw, кап 144px
+     (9rem), пол 48px (3rem). y0=14vh — как padding-top hero. */
+  function buildTargets(){
+    octx.setTransform(1,0,0,1,0,0);
+    octx.clearRect(0,0,W,H);
+    /* Метрики = реальный h1: font-size clamp(3rem,11vw,9rem)
+       и padding секции 14vh — считаем от VIEWPORT (innerWidth/
+       innerHeight), а не от размера канваса: h1 так и живёт.
+       pad повторяет .wrap padding clamp(1.2rem,5vw,3rem). */
+    const fs=Math.min(Math.max(innerWidth*.11,48),144);
+    const pad=Math.min(Math.max(innerWidth*.05,19.2),48);
+    octx.font=`800 ${fs}px Unbounded,sans-serif`;
+    octx.textBaseline='top';octx.fillStyle='#fff';
+    const lineH=fs*.92,y0=innerHeight*.14;
+    LINES.forEach((L,i)=>octx.fillText(L,pad,y0+i*lineH));
+    const img=octx.getImageData(0,0,W,H).data;
+    let step=2,targets=[];                 // step 2 = плотнее
+    for(;step<12;step++){                   // адаптивный шаг
+      targets=[];
+      for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)
+        if(img[(y*W+x)*4+3]>128)targets.push(x,y);
+      if(targets.length<=8000)break;        // кап 8000
+    }
+    /* Страховка на экстремальный зум/4K: если и на step=12
+       точек >8000 — равномерно прореживаем (i%k), чтобы
+       все три строки сохранились, а не обрезался хвост. */
+    if(targets.length>8000){
+      const k=Math.ceil(targets.length/8000);
+      targets=targets.filter((_,i)=>i%k===0);
+    }
+    /* Стартовые позиции — СЛУЧАЙНЫЕ по всему канвасу:
+       частицы слетаются к целям с разлёта — это и есть
+       «сайт собирается». dl — персональная задержка
+       0–800ms: частицы слетаются ВОЛНОЙ, а не разом —
+       каскадная сборка намного эффектнее на первом экране.
+       t0=born проставляется ниже в buildTargets(). */
+    pts=targets.map(([x,y])=>({x:Math.random()*W,y:Math.random()*H,
+      vx:0,vy:0,tx:x,ty:y,seed:Math.random()*6.28,ci:(Math.random()*36)|0,
+      dl:Math.random()*800,t0:0}));
+    born=performance.now();
+  }
+  function size(){
+    const r=sec.getBoundingClientRect();
+    W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));
+    cv.width=W;cv.height=H;off.width=W;off.height=H;
+    buildTargets();
+    /* Синхронизируем видимость: частицы есть → прячем h1;
+       нет (крошечный экран/сбой) → h1 остаётся видимым.
+       Это и есть fallback: текст не может «пропасть». */
+    sec.classList.toggle('ptc-on',pts.length>0);
+  }
+  /* draw(now): один кадр. Spring k=.02 + damping .86 —
+     частицы «догоняют» цели с инерцией; мышь добавляет
+     импульс отталкивания; sin/cos — микродрожание, чтобы
+     текст не выглядел статичной картинкой.
+     ЦВЕТА ЧЕРЕЗ БАКЕТЫ: 36 пред-распарсенных строк cols;
+     частицы раскладываются по 36 корзинам по (ci+rot)%36,
+     fillStyle ставится 36 раз за кадр, а не 6000 —
+     иначе парсинг hsl-строк убьёт FPS. rot крутится
+     (t*4) → оттенки «текут» по тексту, как --hue. */
+  const cols=[],buckets=Array.from({length:36},()=>[]);
+  for(let i=0;i<36;i++)cols.push(`hsl(${i*10} 90% 62%)`);
+  function draw(now){
+    const t=now/1000,rot=Math.floor(t*4)%36,pt=now-born;
+    ctx.clearRect(0,0,W,H);
+    for(const b of buckets)b.length=0;
+    for(const p of pts){
+      /* Мышь действует ВСЕГДА — можно разогнать частицы
+         ещё до того, как они долетели до слов. */
+      const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+      if(d2<25600&&d2>.01){                    // R=160px
+        const d=Math.sqrt(d2),f=(160-d)/160*3;
+        p.vx+=dx/d*f;p.vy+=dy/d*f;
+      }
+      if(pt<p.dl){
+        /* ФАЗА ЗАДЕРЖКИ (каскад): частица ещё «спит» —
+           только микродрожание и инерция, spring не работает.
+           Слёт идёт волной по случайным dl 0–800ms. */
+        p.vx*=.9;p.vy*=.9;
+        p.x+=p.vx+Math.sin(t*3+p.seed)*.7;
+        p.y+=p.vy+Math.cos(t*2.6+p.seed)*.7;
+      }else{
+        /* ФАЗА СБОРКИ: spring k=.03 + damping .82 —
+           агрессивнее, чем .02/.86: слёт заметно резче,
+           с импаксом, а не «плывёт». */
+        const ax=(p.tx-p.x)*.03,ay=(p.ty-p.y)*.03;
+        p.vx=(p.vx+ax)*.82;p.vy=(p.vy+ay)*.82;
+        p.x+=p.vx+Math.sin(t*2+p.seed)*.45;
+        p.y+=p.vy+Math.cos(t*1.7+p.seed)*.45;
+      }
+      buckets[(p.ci+rot)%36].push(p);
+    }
+    for(let i=0;i<36;i++){
+      const b=buckets[i];if(!b.length)continue;
+      ctx.fillStyle=cols[i];
+      for(const p of b)ctx.fillRect(p.x,p.y,2.6,2.6);
+    }
+  }
+  function loop(now){raf=requestAnimationFrame(loop);if(vis)draw(now)}
+  function onMove(e){const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top}
+  /* onResize — ДЕБАУНС 180ms. При зуме (Ctrl+колесо/пинч)
+     resize стреляет непрерывно, а size() делает
+     getImageData на весь экран + пересэмплирование —
+     без дебаунса страница «сдыхала» именно на этом. */
+  let rzT=0;
+  function onResize(){clearTimeout(rzT);rzT=setTimeout(size,180)}
+
+  size();
+  /* fonts.ready: Unbounded мог не успеть к первому
+     buildTargets — пересобираем и тоже синкаем ptc-on. */
+  document.fonts&&document.fonts.ready.then(()=>{
+    if(!cv.isConnected)return;
+    buildTargets();sec.classList.toggle('ptc-on',pts.length>0);
+  });
+  addEventListener('mousemove',onMove,{passive:true});
+  addEventListener('resize',onResize);
+  const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting},{threshold:.05});
+  io.observe(sec);
+  raf=requestAnimationFrame(loop);
+
+  ptcCleanup=()=>{
+    cancelAnimationFrame(raf);
+    clearTimeout(rzT);   // отложенный resize не должен
+                           // сработать на мёртвом canvas
+    io.disconnect();   // иначе observer продолжит следить
+                         // за мёртвым section — утечка
+    removeEventListener('mousemove',onMove);
+    removeEventListener('resize',onResize);
+    sec.classList.remove('ptc-on');
+  };
+  }catch(e){sec.classList.remove('ptc-on')}  // любой сбой → h1 виден
+}
+
+/* ПЕРИОДИЧЕСКИЙ ГЛИТЧ: раз в ~11s все заголовки текущей
+   секции «декодируются» волной (stagger 140ms между h1/h2 —
+   выглядит как пробегание помехи по строке).
+   Один setInterval на документ, БЕЗ привязки к узлам:
+   DOM секций пересоздаётся при каждом swap, поэтому
+   querySelectorAll каждый раз берёт свежие заголовки —
+   интервалы не копятся и утечек нет. scramble() сам
+   проверяет isConnected/dataset.scr/reduced-motion. */
+setInterval(()=>{
+  document.querySelectorAll('#content h1,#content h2').forEach((h,i)=>
+    setTimeout(()=>scramble(h),i*140));
+},11000);  // было 6.5s — слишком частый «кулдаун»,
+            // теперь глитч волной раз в ~11 секунд
 
 /* Навигация: у всех элементов с data-sec вешаем клик → go().
    Сюда попадают и nav-ссылки, и logo (data-sec="hero").
@@ -515,6 +1217,23 @@ addEventListener('touchend',e=>{
   if(!canScroll){                            // секция короче окна
     if(d>60)tryFlip('next');else if(d<-60)tryFlip('prev');
   }else if(scrollY<=2&&d<-60)tryFlip('prev'); // скроллимый верх + свайп вниз
+},{passive:true});
+
+/* Магнитим постоянные элементы один раз при старте:
+   nav-ссылки и плавающую кнопку редактора. Кнопки/ссылки
+   внутри секций магнитит revealAll() — их DOM пересоздаётся
+   при каждом swap, поэтому вешать надо заново. */
+document.querySelectorAll('nav a').forEach(magnet);
+magnet(document.getElementById('editBtn'));
+
+/* PROGRESS BAR: #prog — градиентная полоска scaleX(0→1)
+   вверху окна. scrollY / (scrollHeight - innerHeight) =
+   доля пройденного документа. transform scaleX — GPU,
+   без layout-перерисовки. passive:true — не блокируем скролл. */
+const prog=document.getElementById('prog');
+addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-innerHeight;
+  prog.style.transform=`scaleX(${h>0?scrollY/h:0})`;
 },{passive:true});
 
 /* Инициализация: go() при загрузке страницы.
