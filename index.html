@@ -19,8 +19,7 @@
     здесь URL заменён на template id. Та же механика swap,
     ноль сетевых запросов.
   · Статистика занимает место сразу, счётчики стартуют при прокрутке.
-  · site-src-v4: editor.html может перезаписать этот файл
-    целиком через localStorage + bootstrap в конце body.
+  · Отображается только опубликованный HTML. Черновики редактора хранятся отдельно.
   ═══════════════════════════════════════════════════════════════
 -->
 <style>
@@ -1328,11 +1327,6 @@ function initParticles(){
   ptcCleanup=()=>{stopped=true;restore();if(resize)resize.disconnect();document.removeEventListener('visibilitychange',restore)};
 }
 
-setInterval(()=>{
-  if(document.hidden||reduced.matches)return;
-  const h=content.querySelector('h1,h2');
-  if(h&&h.getBoundingClientRect().bottom>80) scramble(h,false);
-},11000);
 
 /* Клик, история и жесты проходят через один роутер. */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -1429,15 +1423,5 @@ if(fine.matches&&!reduced.matches){
 
 </script>
 
-<script>
-/* Поддержка исходного editor.html. Без доступа к хранилищу открывается обычная версия. */
-if(!window.__sb){
-  window.__sb=1;
-  try{
-    const saved=localStorage.getItem('site-src-v4');
-    if(saved&&saved.trim()){document.open();document.write(saved);document.close()}
-  }catch(e){ /* Хранилище отключено. */ }
-}
-</script>
 </body>
 </html>
